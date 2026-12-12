@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pocomind · 破壳计划 — 单站改版交互原型（可离线分享版）</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      background-color: var(--background, #f7f7f5);
+      color: var(--foreground, #141413);
+      -webkit-font-smoothing: antialiased;
+    }
+    body.standalone-dark {
+      --background: #111113;
+      --sidebar: #18181b;
+      --card: #1c1c20;
+      --foreground: #f4f4f5;
+      --muted-foreground: #a1a1aa;
+      --border: #2e2e34;
+      --card-border: #27272c;
+      --primary: #f4f4f5;
+      --primary-foreground: #111113;
+      --secondary: #27272e;
+      --secondary-foreground: #e4e4e7;
+      --link: #60a5fa;
+      --success: #4ade80;
+      --warning: #fbbf24;
+      --code-foreground: #e4e4e7;
+    }
+    button, input { font-family: inherit; color: inherit; }
+    button { background: none; border: none; padding: 0; cursor: pointer; }
+    a { color: var(--link, #2563eb); text-decoration: none; }
+    code, pre, kbd, .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Layout Helpers */
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .flex-wrap { flex-wrap: wrap; }
+    .items-center { align-items: center; }
+    .items-start { align-items: flex-start; }
+    .items-end { align-items: flex-end; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 4px; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-5 { gap: 20px; }
+    .gap-6 { gap: 24px; }
+    .shrink-0 { flex-shrink: 0; }
+    .min-w-0 { min-width: 0; }
+    .flex-1 { flex: 1; }
+    .w-full { width: 100%; }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .clamp-2 {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .scroll-x { overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none; }
+    .scroll-x::-webkit-scrollbar { display: none; }
+
+    /* Top Prototype Bar */
+    .proto-bar {
+      background: var(--sidebar, #efefe9);
+      border-bottom: 1px solid var(--border, #e5e5e0);
+      font-size: 12px;
+      padding: 8px 0;
+    }
+    .proto-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .pill-muted {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;
+      background: var(--secondary, #e7e7e2); color: var(--secondary-foreground, #2c2c2a);
+    }
+    .btn-ghost-sm {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--border, #e0e0da); background: var(--card, #ffffff);
+      color: var(--foreground, #141413); transition: background 0.15s;
+    }
+    .btn-ghost-sm:hover { background: var(--secondary, #eeeeea); }
+    .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+    .dot-warn { background: var(--warning, #d97706); }
+    .dot-ok { background: var(--success, #16a34a); }
+
+    /* Header */
+    .site-header {
+      position: sticky; top: 0; z-index: 30;
+      background: var(--background, #f7f7f5);
+      border-bottom: 1px solid var(--border, #e5e5e0);
+    }
+    .header-row { height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand-btn { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .brand-name { font-weight: 650; font-size: 15px; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 12px; color: var(--muted-foreground, #6b6b66); font-weight: 400; }
+    .desktop-nav { display: flex; align-items: center; gap: 4px; }
+    .nav-btn {
+      padding: 6px 12px; border-radius: 7px; font-size: 14px; font-weight: 500;
+      color: var(--muted-foreground, #666661); transition: all 0.15s;
+    }
+    .nav-btn:hover { color: var(--foreground, #141413); background: var(--secondary, #ecece7); }
+    .nav-btn.active { color: var(--foreground, #141413); background: var(--secondary, #e9e9e4); }
+
+    /* Buttons */
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: var(--primary, #141413); color: var(--primary-foreground, #ffffff);
+      transition: opacity 0.15s;
+    }
+    .btn-primary:hover { opacity: 0.88; }
+    .btn-outline {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 8px 14px; border-radius: 8px; font-size: 12px; font-weight: 500;
+      background: var(--card, #ffffff); color: var(--foreground, #141413);
+      border: 1px solid var(--border, #dcdcd6); transition: background 0.15s;
+    }
+    .btn-outline:hover { background: var(--secondary, #f0f0ec); }
+    .kbd {
+      padding: 1px 6px; border-radius: 4px; font-size: 11px;
+      background: var(--secondary, #ecece7); color: var(--secondary-foreground, #444440);
+    }
+
+    /* Typography & Surfaces */
+    .main-wrap { padding: 24px 0 40px; }
+    .h1 { font-size: 22px; font-weight: 650; letter-spacing: -0.02em; margin: 0; line-height: 1.3; }
+    .h2 { font-size: 16px; font-weight: 600; margin: 0; line-height: 1.4; }
+    .h3 { font-size: 15px; font-weight: 600; margin: 0; line-height: 1.45; }
+    .muted { color: var(--muted-foreground, #666661); }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 13.5px; }
+    .link-txt { color: var(--link, #2563eb); font-weight: 500; }
+    .link-txt:hover { text-decoration: underline; }
+    .card {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #e5e5e0);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .card-hover { transition: border-color 0.15s, transform 0.15s; cursor: pointer; }
+    .card-hover:hover { border-color: var(--muted-foreground, #9a9a92); }
+    .sub-box {
+      background: var(--sidebar, #f4f4f0);
+      border: 1px solid var(--card-border, #eaeae4);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .divider-b { border-bottom: 1px solid var(--border, #e5e5e0); }
+    .divider-t { border-top: 1px solid var(--card-border, #eaeae4); }
+
+    /* Badges */
+    .badge-pro {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;
+      background: var(--primary, #141413); color: var(--primary-foreground, #ffffff);
+      white-space: nowrap;
+    }
+    .badge-free {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;
+      background: var(--secondary, #ecece7); color: var(--secondary-foreground, #333330);
+      white-space: nowrap;
+    }
+    .badge-tag {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 6px; font-size: 12px;
+      background: var(--sidebar, #f3f3ef); border: 1px solid var(--card-border, #e5e5df);
+      color: var(--muted-foreground, #5f5f5a); white-space: nowrap;
+    }
+
+    /* Grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .layout-main { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 24px; align-items: start; }
+
+    /* Tabs & Pills */
+    .tab-btn {
+      padding: 6px 12px; border-radius: 7px; font-size: 14px; font-weight: 500;
+      color: var(--muted-foreground, #666661); white-space: nowrap; transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--foreground, #141413); }
+    .tab-btn.active { background: var(--secondary, #e9e9e4); color: var(--foreground, #141413); }
+    .seg-wrap {
+      display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px;
+      background: var(--sidebar, #f1f1ec); border: 1px solid var(--border, #e4e4de);
+      font-size: 12px;
+    }
+    .seg-btn {
+      padding: 4px 10px; border-radius: 6px; color: var(--muted-foreground, #666661);
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .seg-btn.active { background: var(--card, #ffffff); color: var(--foreground, #141413); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .chip-btn {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap;
+      border: 1px solid var(--border, #e2e2dc); background: var(--card, #ffffff);
+      color: var(--muted-foreground, #5f5f5a); transition: all 0.15s;
+    }
+    .chip-btn:hover { color: var(--foreground, #141413); }
+    .chip-btn.active {
+      background: var(--primary, #141413); color: var(--primary-foreground, #ffffff);
+      border-color: transparent; font-weight: 500;
+    }
+
+    /* Tables & Code */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid var(--border, #e5e5e0); border-radius: 8px; overflow: hidden; }
+    .data-table th, .data-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--card-border, #ecece6); }
+    .data-table th { background: var(--sidebar, #f3f3ef); font-weight: 600; color: var(--foreground, #141413); }
+    .data-table td { color: var(--muted-foreground, #5c5c57); }
+    .code-box {
+      padding: 14px 16px; border-radius: 10px; font-size: 12px; line-height: 1.65;
+      background: var(--sidebar, #f3f3ef); border: 1px solid var(--card-border, #e5e5df);
+      color: var(--code-foreground, #222220); overflow-x: auto; white-space: pre-wrap; margin: 0;
+    }
+    .paywall-blur-wrap { position: relative; padding-top: 8px; }
+    .paywall-fade {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to bottom, transparent 0%, var(--card, #ffffff) 86%);
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.52);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.top-aligned { align-items: flex-start; padding-top: 64px; }
+    .modal-box {
+      width: 100%; max-width: 640px; max-height: 85vh; overflow-y: auto;
+      background: var(--card, #ffffff); border: 1px solid var(--border, #dcdcd6);
+      border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.22);
+    }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; z-index: 60;
+      padding: 10px 16px; border-radius: 9px; font-size: 12px; font-weight: 500;
+      background: var(--primary, #141413); color: var(--primary-foreground, #ffffff);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border, #e5e5e0);
+      background: var(--sidebar, #efefe9);
+      margin-top: 48px; padding: 32px 0; font-size: 12px;
+      color: var(--muted-foreground, #666661);
+    }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; }
+
+    /* Responsive */
+    .mobile-only { display: none; }
+    .mobile-drawer {
+      border-top: 1px solid var(--border, #e5e5e0);
+      background: var(--card, #ffffff);
+      padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px;
+    }
+    @media (max-width: 920px) {
+      .layout-main { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .desktop-nav, .hide-sm { display: none !important; }
+      .mobile-only { display: inline-flex; }
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .h1 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Prototype Inspection Bar -->
+  <div class="proto-bar">
+    <div class="container proto-inner">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="pill-muted shrink-0">Pocomind 单站原型 · 独立可分享版</span>
+        <span class="mono muted truncate" id="url-preview">https://pocomind.com/</span>
+      </div>
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="toggleStandaloneTheme()" class="btn-ghost-sm hide-sm" id="theme-btn">切换深色</button>
+        <button onclick="openLlmsModal()" class="btn-ghost-sm mono hide-sm">llms.txt</button>
+        <button onclick="toggleProMode()" class="btn-ghost-sm">
+          <span id="role-dot" class="dot dot-warn"></span>
+          <span id="role-label">未付费访客（点此切 Pro 解锁态）</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Sticky Header -->
+  <header class="site-header">
+    <div class="container header-row">
+      <div class="flex items-center gap-5 min-w-0">
+        <button onclick="navigate('home')" class="brand-btn shrink-0">
+          <svg width="26" height="26" viewBox="0 0 28 28" fill="none">
+            <rect x="1.5" y="1.5" width="25" height="25" rx="7" stroke="currentColor" stroke-width="2"/>
+            <path d="M9.5 19.5V8.5H15C17.2091 8.5 19 10.2909 19 12.5C19 14.7091 17.2091 16.5 15 16.5H12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M16.5 19.5L19.5 16.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div>
+            <span class="brand-name">Pocomind</span>
+            <span class="brand-sub hide-sm" style="margin-left:6px;">破壳计划</span>
+          </div>
+        </button>
+
+        <nav class="desktop-nav">
+          <button data-nav="home" onclick="navigate('home')" class="nav-btn">首页</button>
+          <button data-nav="learn" onclick="navigate('learn')" class="nav-btn">学习</button>
+          <button data-nav="skills" onclick="navigate('skills')" class="nav-btn">Skill 与工具</button>
+          <button data-nav="events" onclick="navigate('events')" class="nav-btn">活动</button>
+          <button data-nav="business" onclick="navigate('business')" class="nav-btn">企业合作</button>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openSearch()" class="btn-outline" style="padding:6px 10px;">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="muted hide-sm">搜案例、打法、Skill…</span>
+          <kbd class="kbd hide-sm">⌘K</kbd>
+        </button>
+        <button onclick="navigate('mcp')" class="btn-outline hide-sm" style="padding:6px 10px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <span>接进我的 AI</span>
+        </button>
+        <button onclick="navigate('pro')" class="btn-primary" style="padding:7px 12px;">Pro 会员</button>
+        <button onclick="toggleMobileNav()" class="btn-outline mobile-only" style="padding:6px 8px;" aria-label="菜单">☰</button>
+      </div>
+    </div>
+
+    <div id="mobile-nav" class="mobile-drawer hidden">
+      <button onclick="navigate('home');toggleMobileNav()" class="pill-muted">首页</button>
+      <button onclick="navigate('learn');toggleMobileNav()" class="pill-muted">学习</button>
+      <button onclick="navigate('skills');toggleMobileNav()" class="pill-muted">Skill 与工具</button>
+      <button onclick="navigate('events');toggleMobileNav()" class="pill-muted">活动</button>
+      <button onclick="navigate('business');toggleMobileNav()" class="pill-muted">企业合作</button>
+      <button onclick="navigate('mcp');toggleMobileNav()" class="pill-muted">接进我的 AI</button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-root" class="container main-wrap"></main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container flex-col flex gap-5">
+      <div class="card flex flex-wrap items-center justify-between gap-3" style="padding:14px 16px;">
+        <div>
+          <strong style="color:var(--foreground,#141413);">给 AI Agent 与搜索引擎：</strong>
+          全站文章支持纯净 <code class="mono">.md</code> 版；Claude Code / Cursor / Codex 可运行
+          <code class="mono" style="padding:2px 6px;border-radius:4px;background:var(--secondary,#ecece7);">npx skills add pocomind/opc-skills</code>
+          直接检索案例库与自研 Skill。
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <button onclick="navigate('mcp')" class="link-txt text-xs">接入文档 (/mcp)</button>
+          <button onclick="openLlmsModal()" class="link-txt text-xs mono">llms.txt</button>
+        </div>
+      </div>
+
+      <div class="footer-grid">
+        <div class="flex flex-col gap-2">
+          <div style="font-weight:650;font-size:14px;color:var(--foreground,#141413);">Pocomind · 破壳计划</div>
+          <div style="max-width:420px;line-height:1.6;">面向 AI 时代一人公司（OPC）的 AI 学习与商业实战社区。立足深圳，连接技术、设计与内容，提供每日 OPC 机会情报、100+ 自研 Skill、真实商业拆解与企业 AI 落地服务。</div>
+          <div class="flex flex-wrap gap-3" style="padding-top:4px;">
+            <span>小红书：Pocomind AI</span>
+            <span>公众号：破壳实验AI</span>
+            <span>hello@pocomind.com</span>
+          </div>
+        </div>
+        <div class="flex flex-col gap-2">
+          <div style="font-weight:600;color:var(--foreground,#141413);">单站全子目录（聚合 SEO/GEO 权重）</div>
+          <button onclick="navigate('home')" class="muted" style="text-align:left;">/ 首页精选信息流 & 每日雷达</button>
+          <button onclick="navigate('learn')" class="muted" style="text-align:left;">/learn OPC 四大垂直赛道</button>
+          <button onclick="navigate('skills')" class="muted" style="text-align:left;">/skills 100+ 自研 Skill 库</button>
+          <button onclick="navigate('pro')" class="muted" style="text-align:left;">/pro Pro 会员与 Genesis</button>
+        </div>
+        <div class="flex flex-col gap-2">
+          <div style="font-weight:600;color:var(--foreground,#141413);">活动、MCP 与企业服务</div>
+          <button onclick="navigate('events')" class="muted" style="text-align:left;">/events 直播共学与茶话会</button>
+          <button onclick="navigate('mcp')" class="muted" style="text-align:left;">/mcp Skill 与 MCP 接入</button>
+          <button onclick="navigate('business')" class="muted" style="text-align:left;">/business 企业 AI 落地合作</button>
+          <div style="padding-top:4px;">© 2026 Pocomind · 零依赖独立演示版</div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Global Search Modal -->
+  <div id="search-modal" class="modal-backdrop top-aligned hidden" onclick="if(event.target===this) closeSearch()">
+    <div class="modal-box" style="max-width:560px;">
+      <div class="flex items-center gap-2 divider-b" style="padding:12px 16px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="muted"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="search-input" type="text" placeholder="搜索 OPC 案例、海外一手拆解、增长打法、GEO、Skill…" oninput="renderSearchResults()" style="width:100%;border:none;outline:none;background:transparent;font-size:14px;" />
+        <button onclick="closeSearch()" class="kbd">ESC</button>
+      </div>
+      <div id="search-results" style="padding:8px;max-height:380px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Skill Detail Modal -->
+  <div id="skill-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeSkillModal()">
+    <div id="skill-modal-content" class="modal-box"></div>
+  </div>
+
+  <!-- Playbook Detail Modal -->
+  <div id="playbook-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closePlaybookModal()">
+    <div id="playbook-modal-content" class="modal-box" style="max-width:560px;"></div>
+  </div>
+
+  <!-- llms.txt Modal -->
+  <div id="llms-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeLlmsModal()">
+    <div class="modal-box">
+      <div class="flex items-center justify-between divider-b" style="padding:14px 18px;">
+        <span class="mono text-xs" style="font-weight:600;">https://pocomind.com/llms.txt · AI 引擎与 Agent 索引文件</span>
+        <button onclick="closeLlmsModal()" class="btn-ghost-sm">✕</button>
+      </div>
+      <div class="flex flex-col gap-3" style="padding:18px;">
+        <div class="text-xs muted">放在根域名下，帮助 ChatGPT / Claude / DeepSeek / 豆包及 Coding Agent 精准理解 Pocomind 的定位、免费知识目录与 Skill MCP 接口（GEO 核心加权文件）。</div>
+        <pre class="code-box"># Pocomind (破壳计划)
+> AI 时代一人公司（OPC）的实战学习社区与 AI 品牌创意工作室（立足深圳）。
+
+## 核心目录 (全子目录结构)
+- https://pocomind.com/learn/content-ip : AI 内容矩阵与视觉 IP 实战
+- https://pocomind.com/learn/marketing-commerce : AI 营销、GEO 品牌搜索与跨境/外贸一人店
+- https://pocomind.com/learn/vibe-coding : Vibe Coding 与 AI 轻产品开发
+- https://pocomind.com/learn/agent-workflow : Agent 数字员工工作流与商业交付
+- https://pocomind.com/skills : 100+ Pocomind 自研业务 Skill 与 OPC 工具栈
+- https://pocomind.com/business : 企业 AI 应用开发、工作流改造、培训与 GEO 服务
+
+## Agent Skill & MCP 接入
+- Install Skill: npx skills add pocomind/opc-skills
+- MCP Endpoint: https://pocomind.com/mcp
+- Free Tier: 每日 20 次公开案例检索 + 20+ 基础 Skill（免登录可用）
+- Pro Tier: 绑定个人 API Key 解锁全量 100+ 商业级工作流与真账本案例库</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    const state = {
+      route: 'home',
+      isPro: false,
+      feedTab: 'recommend',
+      channelFilter: 'all',
+      accessFilter: 'all',
+      learnChannel: 'all',
+      skillDept: 'all',
+      activeArticleId: 'art-wechat-1',
+      articleViewMode: 'reader',
+      darkTheme: false
+    };
+
+    const RADAR_TODAY = [
+      {
+        tag: '今日起势赛道', source: '4 源雷达 · 自动聚类', metric: '近 30 天 +14 个变现案例',
+        title: 'AI 漫剧 & 竖屏品牌短片一人工作室',
+        insight: '用一致性角色工作流把单集成本从 ¥1500 压到 ¥120，接中小品牌投放素材或平台分账。',
+        actionLabel: '看回放与工作流', articleId: 'art-event-replay'
+      },
+      {
+        tag: '海外一手 OPC 案例', source: 'Reddit + X 采集 · AI 拆解', metric: '月入 $14.2K · 1 人运维',
+        title: '只帮欧洲 Shopify 独立站自动写多语种售后邮件的小工具',
+        insight: '在 r/shopify 靠回复 40 条求助贴拿回首批 12 个付费客户，零广告启动，极适合国内出海 OPC 复刻。',
+        actionLabel: '读本土化拆解（免费）', articleId: 'art-overseas-1'
+      },
+      {
+        tag: '政策与算力异动', source: '深圳/长三角政务监控', metric: '深圳 3 个区新开算力券',
+        title: '12 月深圳罗湖/南山 OPC 空间免租与模型 Token 补贴申报汇总',
+        insight: '已整理成申报条件对照表，单人主体最快 1 个工作日出照，附带自检 Skill。',
+        actionLabel: '打开政策申报 Skill', skillId: 'sk-opc-policy'
+      }
+    ];
+
+    const PLAYBOOKS = [
+      {
+        id: 'pb-1', code: 'P01', category: '冷启动获客', casesCount: 12,
+        title: '先去小红书/Reddit 精准评论区解决 20 个真实痛点，收到第一笔定金再写代码',
+        why: '90% 的 Vibe Coding 新手死在闷头做完没人买；把原型图发到痛点帖下，有人愿付 ¥99 预售再开工。',
+        cases: ['Martin 外贸报价工具（首单 18W）', '阿木 Etsy 客服助手（首月 42 单）', '欧洲 Shopify 售后插件（$14.2K/月）'],
+        steps: [
+          '锁定 1 个高频抱怨的细分词（如“报价单太慢”“英文退换货模板”）',
+          '花 2 小时用 AI 做出可交互 Demo 页面，不写复杂后端',
+          '在相关求助帖下先免费帮对方跑出 1 份真实结果，再引导进微信/落地页付早鸟价'
+        ],
+        antiPattern: '反例：一上来花 2 个月做全套登录、多租户、仪表盘，上线当天 0 转化。'
+      },
+      {
+        id: 'pb-2', code: 'P02', category: '内容矩阵', casesCount: 9,
+        title: '把一条已验证跑通的痛点脚本，用 AI 批量改写 5 种行业切口铺矩阵号',
+        why: '用自研内容 Skill 保持爆款结构不变、替换细分人群案例，能把低粉出单概率放大 5 倍。',
+        cases: ['林深小红书虚拟资料矩阵（3.2W/月）', 'Pocomind GEO 测评系列'],
+        steps: [
+          '挑出收藏率 > 8% 的 1 篇历史爆文，抽离它的「封面钩子 + 6 页结构」',
+          '接入 Pocomind 内容重构 Skill，替换成 5 个邻近细分职业场景',
+          '统一在 P6 引导评论区关键词领取免费模板，筛出高意向私信客户'
+        ],
+        antiPattern: '反例：全网无脑抄袭同一份文案，直接触发平台限流降权。'
+      },
+      {
+        id: 'pb-3', code: 'P03', category: 'GEO 借势', casesCount: 7,
+        title: '大厂新模型/新工具发布 24 小时内，发一篇带“真实商业对比表”的结构化实测页',
+        why: '发布首日所有人和 AI 搜索引擎都在检索该词，带量化表格 + FAQ 块的独立站页面极容易被长期引用。',
+        cases: ['陈佳豪 GEO 品牌实测', '2026 视频模型商业改片横评'],
+        steps: [
+          '监控模型官方博客 RSS，发布 4 小时内用真实商业素材跑对比',
+          '按模板2发布：前 150 字直接给结论 + 量化成本对比表 + 3 个 FAQ',
+          '同步分发精简版到公众号与小红书，原文链接统一回指单站详情页聚合权重'
+        ],
+        antiPattern: '反例：只发“某某模型真震撼”的口水新闻，48 小时后零搜索价值。'
+      },
+      {
+        id: 'pb-4', code: 'P04', category: '高客单变现', casesCount: 6,
+        title: '不卖抽象的“AI 咨询”，把交付包装成“7 天上线 1 个具体岗位数字员工”',
+        why: '老板听不懂大模型架构，但一听“7 天帮你把客服/报价自动化、按结果验收”，决策周期缩至 3 天。',
+        cases: ['衍奇企业内部优化系统交付', 'FDE 独立工作流顾问（8W/月）'],
+        steps: [
+          '拿客户上周真实的一份脏数据/文档，免费跑出 1 个半自动 Demo 演示效果',
+          '将成熟流程封装成标准 Skill，明确报价边界（部署费 + 年度维护费）',
+          '交付后把脱敏案例沉淀回个人专栏，成为下一个客户的信任背书'
+        ],
+        antiPattern: '反例：按小时卖顾问费，陷入无限改需求的低毛利泥潭。'
+      }
+    ];
+
+    const CHANNELS = [
+      { id: 'content-ip', name: '内容与IP', full: 'AI 内容与视觉 IP', desc: '小红书/公众号起号、AI 漫剧短视频、商业视觉接单、数字资产变现', count: 48 },
+      { id: 'marketing-commerce', name: '营销与跨境', full: 'AI 营销、GEO 与跨境/外贸', desc: 'GEO 搜索优化、小红书/独立站电商、外贸 AI 拓客与自动化运营', count: 36 },
+      { id: 'vibe-coding', name: 'Vibe Coding', full: 'Vibe Coding 与 AI 轻产品', desc: '零代码/半技术做小程序、出海微 SaaS、AI 小游戏，从原型到首笔收款', count: 42 },
+      { id: 'agent-workflow', name: 'Agent工作流', full: 'Agent 工作流与商业交付', desc: '搭建一人公司数字员工、自研 Skill 封装、帮中小企业做 AI 落地顾问', count: 31 }
+    ];
+
+    const FEED_ITEMS = [
+      {
+        id: 'art-wechat-1', template: 'curated_wechat', cardType: 'curated',
+        tab: ['recommend', 'latest'], channel: 'content-ip', channelName: '内容与IP', access: 'free',
+        sourceAccount: '独立变现实验室', originalAuthor: '林深',
+        title: '一人 + AI 做小红书虚拟资料矩阵：从 0 到月入 3.2 万的选品与 SOP 拆解',
+        summary: '不囤货、不露脸，用 AI 批量重构细分考试/职场模板资料，结合评论区自动导流跑通高毛利现金流。',
+        author: 'Pocomind 编辑部提炼', authorBadge: '公众号精选策展',
+        readTime: '6 分钟阅读', date: '今天 09:30', views: '2.4k', likes: 186, skillCount: 1,
+        relatedSkillId: 'sk-xhs-radar', url: '/posts/xiaohongshu-virtual-goods-sop'
+      },
+      {
+        id: 'art-pro-case', template: 'original_paywall', cardType: 'case',
+        tab: ['recommend', 'latest', 'columns'], channel: 'vibe-coding', channelName: 'Vibe Coding', access: 'pro',
+        columnName: '《外贸人的 AI 产品化实录》第 04 篇',
+        title: '不懂代码，用 Vibe Coding 14 天做出外贸自动报价工具，签下首年 18 万年费客户',
+        summary: '从外贸业务真实痛点切入，跳过大而全 SaaS，用 AI 编程 + 2 个工作流 Skill 快速交付可用产品并跑通高客单收款。',
+        author: 'Martin', authorBadge: 'Genesis 智囊团',
+        readTime: '12 分钟阅读', date: '昨天', views: '3.8k', likes: 342, skillCount: 2,
+        relatedSkillId: 'sk-rfq-quote', url: '/posts/vibe-coding-trade-quote-180k'
+      },
+      {
+        id: 'art-overseas-1', template: 'original_free', cardType: 'overseas',
+        tab: ['recommend', 'latest'], channel: 'marketing-commerce', channelName: '营销与跨境', access: 'free',
+        title: '[海外一手拆解] 只做欧洲 Shopify 独立站多语种售后插件，1 人靠 Reddit 做到月入 $14.2K',
+        summary: '自动监测自 Reddit + X 独立开发者公开账本，Pocomind 编辑部完成本土化商业拆解：零重复降权风险，直接附国内出海 OPC 可照抄的 3 步冷启动打法。',
+        author: 'Pocomind 情报雷达', authorBadge: '海外一手拆解',
+        readTime: '7 分钟阅读', date: '今天 08:15', views: '3.1k', likes: 268, skillCount: 1,
+        relatedSkillId: 'sk-geo-audit', url: '/posts/shopify-eu-support-opc-14k'
+      },
+      {
+        id: 'art-free-geo', template: 'original_free', cardType: 'tutorial',
+        tab: ['recommend', 'latest', 'columns'], channel: 'marketing-commerce', channelName: '营销与跨境', access: 'free',
+        columnName: '《GEO 品牌搜索实战手册》',
+        title: '2026 GEO 实战指南：如何让豆包、DeepSeek 和 ChatGPT 主动推荐你的 OPC 品牌？',
+        summary: '拆解生成式引擎检索的 4 个核心信号：实体定义、结构化问答块、llms.txt 与单站子目录权重聚合。',
+        author: '陈佳豪', authorBadge: 'Genesis · AI营销',
+        readTime: '9 分钟阅读', date: '2 天前', views: '5.1k', likes: 419, skillCount: 1,
+        relatedSkillId: 'sk-geo-audit', url: '/posts/geo-brand-search-guide-2026'
+      },
+      {
+        id: 'art-skill-drop', template: 'original_paywall', cardType: 'skill',
+        tab: ['recommend', 'latest'], channel: 'agent-workflow', channelName: 'Agent工作流', access: 'pro',
+        title: '[Skill 上新] 客户线索自动清洗 → 行业调研 → 定制化报价单生成工作流 v2.4',
+        summary: 'Pocomind 内部交付 10+ 企业项目沉淀出来的真实数字员工 Skill，支持通过 MCP 直接在 Claude Code / Cursor 中调用。',
+        author: '衍奇 Enki', authorBadge: 'Genesis · AI架构',
+        readTime: '支持 MCP 调用', date: '3 天前', views: '1.9k', likes: 205, skillCount: 1,
+        relatedSkillId: 'sk-rfq-quote', url: '/skills/lead-to-proposal-agent'
+      },
+      {
+        id: 'art-event-replay', template: 'original_paywall', cardType: 'event',
+        tab: ['recommend', 'columns'], channel: 'content-ip', channelName: '内容与IP', access: 'pro',
+        title: '空中茶话会 #19 回放：AI 漫剧一人工作室，如何用 3 套工作流把单集成本压到 120 元？',
+        summary: '从分镜脚本、角色一致性控制到商业客户报价单全流程实操演示。文字精华免费公开，54 分钟完整录屏与工作流文件 Pro 解锁。',
+        author: 'Panda', authorBadge: 'Genesis · AIGC导演',
+        readTime: '54 分钟视频', date: '4 天前', views: '2.9k', likes: 278, skillCount: 2,
+        relatedSkillId: 'sk-aigc-storyboard', url: '/events/replay-19-ai-comic-studio'
+      },
+      {
+        id: 'art-pulse-1', template: 'original_free', cardType: 'pulse',
+        tab: ['recommend', 'latest', 'pulse'], channel: 'marketing-commerce', channelName: '营销与跨境', access: 'free',
+        title: '[破壳打卡 · 第 3 周] 用 Pocomind 客服 Skill 跑通 Etsy 独立站自动接待，已出 42 单，求海外社媒搭档',
+        summary: '原本每天花 3 小时回英语询盘，接入社区多语种售后 Skill 后完全托管。现想扩展到 Reddit 与 TikTok，欢迎同路人交流。',
+        author: '阿木 · 破壳成员', authorBadge: '深圳 OPC',
+        readTime: '破壳动态', date: '5 小时前', views: '680', likes: 64, skillCount: 0,
+        url: '/posts/pulse-etsy-cs-skill-week3'
+      }
+    ];
+
+    const SKILLS = [
+      {
+        id: 'sk-geo-audit', name: 'GEO 品牌可见度与问答结构体检 Skill', dept: '营销与跨境部', access: 'free',
+        users: '1,420 次调用', costSave: '省去 6 小时竞品检索',
+        desc: '输入你的品牌与核心业务词，自动生成 AI 搜索引擎高频提问清单、llms.txt 模板与 Schema FAQ 结构块。',
+        steps: ['输入品牌定位与 5 个核心产品词', '自动模拟 15 个用户真实 AI 搜索提问', '输出 GEO 内容缺口清单与标准问答结构块'],
+        promptPreview: `# Pocomind Skill: geo-brand-audit (Free)\n## Input\n- Brand: {{brand}}\n- Core Offer: {{business}}\n## Pipeline\n1. 输出 10 个高商业意图 AI 搜索提问\n2. 为每个问题生成 120 字以内「定义 + 数据支撑」可引用段落\n3. 自动生成站内 llms.txt 与 Schema FAQPage 清单`
+      },
+      {
+        id: 'sk-xhs-radar', name: '小红书低粉爆款选题雷达 & 虚拟资料重构 Skill', dept: '内容获客部', access: 'free',
+        users: '2,180 次调用', costSave: '日产 5 篇高意图图文',
+        desc: '将长文章或专业知识一键拆解为小红书痛点封面标题、6 页图文脚本与评论区关键词导流话术。',
+        steps: ['输入原始专业资料或行业文章', '按“反常识/结果数字/避坑清单”生成 5 组标题', '输出 6 页卡片文案 + 置顶评论区导流脚本'],
+        promptPreview: `# Pocomind Skill: xhs-content-matrix (Free)\n## Task\n将以下专业素材重构为小红书「高收藏、强私信转化」图文：\n- 封面大字 <= 14字（结果导向）\n- P2-P5 每页只讲 1 个可执行动作\n- P6 引导评论关键词领取资料包`
+      },
+      {
+        id: 'sk-rfq-quote', name: '外贸/ToB 询盘自动解析 → 定制报价单工作流 Skill', dept: '客服与交付部', access: 'pro',
+        users: '640 次导入', costSave: '每单省 3.5 小时方案时间',
+        desc: 'Pocomind 商业级自研工作流：读取客户邮件/PDF 需求表，自动匹配产品价格表、计算梯度利润并生成中英双语正式报价单。',
+        steps: ['上传客户询盘邮件或 Excel 需求单', 'Skill 自动提取 SKU、数量、交期与隐性风险', '匹配内部成本底表生成 PDF 报价单 + 英文跟进信'],
+        promptPreview: `# Pocomind Commercial Skill v2.4 (Pro / MCP Enabled)\n## Pipeline: RFQ_Parser -> Margin_Calculator -> Bilingual_Proposal\n1. 解析非结构化询盘，输出标准 JSON 规格表\n2. 校验 price_sheet.csv 最低毛利率 (>= 28%)\n3. 标注异常交期/认证条款提醒\n4. 生成英文商务报价正文 + 3 天后 Follow-up 邮件`
+      },
+      {
+        id: 'sk-aigc-storyboard', name: 'AI 漫剧/品牌短片分镜一致性控制工作流', dept: '内容获客部', access: 'pro',
+        users: '510 次导入', costSave: '单集视觉成本降 75%',
+        desc: '由 Genesis 智囊团 Panda 共创：标准化角色设定表、镜头景别提示词模板与多图生视频参数包，保证商业级出片稳定。',
+        steps: ['输入 60 秒剧情大纲与主角人设', '锁定角色三视图与光影 Seed 词库', '批量生成 12 镜分镜提示词与运镜指令'],
+        promptPreview: `# Pocomind AIGC Director Skill (Pro)\n## Consistency Lock\n- Character Anchor: [年龄/发型/标志服饰/色板]\n- Camera Grammar: 35mm anamorphic, soft rim light\n## Output\n按「3秒钩子 -> 冲突升级 -> 产品反转」输出 12 镜头中英双语 Prompt`
+      },
+      {
+        id: 'sk-vibe-mvp', name: 'Vibe Coding 72 小时 MVP 需求规格书生成器', dept: '产品开发部', access: 'free',
+        users: '1,890 次调用', costSave: '减少 80% 无效开发',
+        desc: '把模糊创业想法拆成 AI 编程工具一次读懂的 3 页面清单与最小收费闭环，防止新手过度开发。',
+        steps: ['描述你的目标用户和收费点', '自动砍掉非核心功能，锁定 3 个必做页面', '输出可直接喂给 Claude Code / Cursor 的 PRD.md'],
+        promptPreview: `# Pocomind Skill: vibe-coding-mvp (Free)\n## Rule: 极简商业闭环优先\n将想法压缩为 72 小时可上线的 MVP：\n1. 明确 1 个核心付费动作\n2. 列出不超过 4 张核心数据表\n3. 输出分阶段 Prompt 指挥脚本`
+      },
+      {
+        id: 'sk-opc-policy', name: '全国 OPC 政策补贴与深圳算力券申报助手', dept: 'OPC 基建', access: 'free',
+        users: '980 次调用', costSave: '精准匹配免租工位与算力券',
+        desc: '汇总深圳、北京、上海、杭州、苏州等地最新 OPC 扶持政策，输入业务方向自动匹配可申领的算力券与免费园区。',
+        steps: ['选择所在城市与主体类型（个人/一人有限公司）', '筛选免租工位、算力券、开办补贴条款', '生成申报材料准备清单'],
+        promptPreview: `# Pocomind Skill: opc-policy-matcher (Free)\n对照 2026 公开 OPC 政策库（深圳罗湖/南山/前海、北京亦庄、上海杨浦、苏州等），输出：\n- 匹配度最高的 3 个免租/补贴空间\n- 算力券/模型券申报条件与材料清单`
+      }
+    ];
+
+    const EVENTS = [
+      { id: 'ev-1', status: '即将开始', type: '线上直播共学 · 免费', date: '周四 20:00', title: '实战共学：用 Pocomind Skill + MCP 30 分钟搭一套全自动小红书线索收集流', host: '阿阳 · AI Agent 实战讲师', access: 'free', attendees: 184 },
+      { id: 'ev-2', status: '报名中', type: '深圳线下沙龙 · Pro / Genesis', date: '12 月 19 日 周六 14:00 · 深圳南山', title: '破壳线下局 Vol.08：跨境外贸与 Vibe Coding 一人公司闭门复盘会', host: 'Roria & Martin · Pocomind', access: 'pro', attendees: 36 },
+      { id: 'ev-3', status: '往期回放', type: '空中茶话会 #19', date: '54 分钟视频 + 图文纪要', title: 'AI 漫剧一人工作室：如何把单集制作成本压缩到 120 元并稳定接单？', host: 'Panda · AIGC 导演', access: 'pro', articleId: 'art-event-replay', attendees: 620 },
+      { id: 'ev-4', status: '往期回放', type: '空中茶话会 #18', date: '48 分钟视频 + 图文纪要', title: '从大厂产品经理到独立 FDE：我如何靠帮中小企业改 AI 工作流实现月入 8 万？', host: '衍奇 Enki · AI Native 系统建造者', access: 'pro', articleId: 'art-pro-case', attendees: 815 }
+    ];
+
+    function navigate(route, extra = {}) {
+      state.route = route;
+      if (extra.articleId) {
+        state.activeArticleId = extra.articleId;
+        state.articleViewMode = 'reader';
+      }
+      if (extra.learnChannel) state.learnChannel = extra.learnChannel;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function toggleProMode() {
+      state.isPro = !state.isPro;
+      showToast(state.isPro ? '已切换「Pro 会员态」：全站付费案例、商业 Skill 与 MCP 全量额度已解锁' : '已切换「未付费访客态」：可体验软付费墙与免费试用限额');
+      render();
+    }
+
+    function toggleStandaloneTheme() {
+      state.darkTheme = !state.darkTheme;
+      document.body.classList.toggle('standalone-dark', state.darkTheme);
+      document.getElementById('theme-btn').textContent = state.darkTheme ? '切换浅色' : '切换深色';
+    }
+
+    function toggleMobileNav() { document.getElementById('mobile-nav').classList.toggle('hidden'); }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
+      showToast(msg || '已复制到剪贴板');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function updateChrome() {
+      const urlMap = {
+        home: 'https://pocomind.com/',
+        learn: state.learnChannel === 'all' ? 'https://pocomind.com/learn' : `https://pocomind.com/learn/${state.learnChannel}`,
+        skills: 'https://pocomind.com/skills',
+        events: 'https://pocomind.com/events',
+        business: 'https://pocomind.com/business',
+        pro: 'https://pocomind.com/pro',
+        mcp: 'https://pocomind.com/mcp',
+        article: `https://pocomind.com${(FEED_ITEMS.find(x => x.id === state.activeArticleId) || FEED_ITEMS[0]).url}${state.articleViewMode === 'markdown' ? '.md' : ''}`
+      };
+      document.getElementById('url-preview').textContent = urlMap[state.route] || 'https://pocomind.com/';
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const key = btn.getAttribute('data-nav');
+        const active = (state.route === key) || (state.route === 'article' && key === 'home');
+        btn.classList.toggle('active', active);
+      });
+
+      const dot = document.getElementById('role-dot');
+      const label = document.getElementById('role-label');
+      dot.className = state.isPro ? 'dot dot-ok' : 'dot dot-warn';
+      label.textContent = state.isPro ? 'Pro 会员已解锁（点此切回访客）' : '未付费访客（点此切 Pro 解锁态）';
+    }
+
+    function badgeHtml(access, extraLabel) {
+      if (access === 'pro') {
+        return `<span class="badge-pro">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          ${state.isPro ? 'Pro 已解锁' : (extraLabel || 'Pro 专享')}
+        </span>`;
+      }
+      return `<span class="badge-free">${extraLabel || '免费'}</span>`;
+    }
+
+    function render() {
+      updateChrome();
+      const root = document.getElementById('app-root');
+      if (state.route === 'home') root.innerHTML = renderHome();
+      else if (state.route === 'article') root.innerHTML = renderArticle(state.activeArticleId);
+      else if (state.route === 'learn') root.innerHTML = renderLearn();
+      else if (state.route === 'skills') root.innerHTML = renderSkills();
+      else if (state.route === 'events') root.innerHTML = renderEvents();
+      else if (state.route === 'business') root.innerHTML = renderBusiness();
+      else if (state.route === 'pro') root.innerHTML = renderProPage();
+      else if (state.route === 'mcp') root.innerHTML = renderMcpPage();
+    }
+
+    function renderHome() {
+      const filtered = FEED_ITEMS.filter(item => {
+        const matchTab = item.tab.includes(state.feedTab);
+        const matchChannel = state.channelFilter === 'all'
+          || item.channel === state.channelFilter
+          || (state.channelFilter === 'skill' && item.cardType === 'skill')
+          || (state.channelFilter === 'event' && item.cardType === 'event');
+        const matchAccess = state.accessFilter === 'all' || item.access === state.accessFilter;
+        return matchTab && matchChannel && matchAccess;
+      });
+
+      return `
+        <!-- Hero + Connect AI Bar -->
+        <section class="flex flex-col gap-4" style="margin-bottom:24px;">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div style="max-width:680px;">
+              <h1 class="h1">AI 时代一人公司（OPC）的破壳实战社区</h1>
+              <p class="muted text-sm" style="margin:6px 0 0;">每天追踪高确定性 OPC 变现案例、海外一手拆解与可复用工作流。既给创业者读，也能直接接进你的 AI Agent 调用。</p>
+            </div>
+            <div class="text-xs muted mono">12 月 12 日已更新 · 100+ 自研 Skill · 4 大 OPC 赛道</div>
+          </div>
+
+          <div class="card flex flex-wrap items-center justify-between gap-3" style="padding:14px 16px;">
+            <div class="flex flex-col gap-2 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <strong>把全站 OPC 案例与 100+ 自研 Skill 接进你的 AI</strong>
+                <span class="muted">支持 Claude Code / Cursor / Codex · 免登录每日 20 次试查</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyText('请帮我运行 npx skills add pocomind/opc-skills 安装 Pocomind Skill，装好后告诉我今天有哪些值得做的 OPC 赛道和免费 Skill。', '已复制安装指令！直接粘贴发给你的 AI 即可安装')" class="btn-outline mono" style="padding:5px 10px;background:var(--sidebar,#f3f3ef);">
+                  <span>$ npx skills add pocomind/opc-skills</span>
+                  <span class="pill-muted" style="font-family:sans-serif;padding:1px 6px;">发给 AI 安装</span>
+                </button>
+                <button onclick="copyText('用 Pocomind 拉取今天最值得小团队关注的 3 个 OPC 机会，并匹配一套可直接复用的引流 Skill。', '已复制试查提问！粘贴给你的 AI 即可体验')" class="btn-outline muted" style="padding:5px 10px;">
+                  试问：拉取今日 3 个 OPC 机会
+                </button>
+              </div>
+            </div>
+            <button onclick="navigate('mcp')" class="btn-outline shrink-0">接入方法 & API Key →</button>
+          </div>
+        </section>
+
+        <!-- Today's OPC Opportunity Radar -->
+        <section class="flex flex-col gap-3" style="margin-bottom:28px;">
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-2">
+              <h2 class="h2" style="font-size:14px;">今日 OPC 机会雷达</h2>
+              <span class="muted hide-sm">4 源自动采集 + AI 清洗拆解 · 每日 08:30 更新</span>
+            </div>
+            <button onclick="navigate('learn')" class="link-txt text-xs">查看全部赛道 →</button>
+          </div>
+          <div class="grid-3">
+            ${RADAR_TODAY.map(r => `
+              <div onclick="${r.articleId ? `navigate('article',{articleId:'${r.articleId}'})` : `openSkillModal('${r.skillId}')`}" class="card card-hover flex flex-col justify-between gap-3" style="padding:16px;">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="badge-tag" style="color:var(--foreground,#141413);font-weight:500;">${r.tag}</span>
+                    <span class="muted mono">${r.metric}</span>
+                  </div>
+                  <div class="h3" style="font-size:14px;">${r.title}</div>
+                  <div class="text-xs muted" style="line-height:1.55;">${r.insight}</div>
+                </div>
+                <div class="divider-t flex items-center justify-between text-xs" style="padding-top:10px;">
+                  <span class="muted">${r.source}</span>
+                  <span class="link-txt">${r.actionLabel} →</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Main 70/30 Feed + Sidebar -->
+        <div class="layout-main">
+          <div class="flex flex-col gap-4 min-w-0">
+            <div class="flex flex-wrap items-center justify-between gap-3 divider-b" style="padding-bottom:10px;">
+              <div class="flex items-center gap-1 scroll-x">
+                ${[
+                  { id: 'recommend', label: '推荐' },
+                  { id: 'latest', label: '最新' },
+                  { id: 'playbooks', label: '增长打法' },
+                  { id: 'columns', label: '专栏' },
+                  { id: 'pulse', label: '破壳动态' }
+                ].map(t => `<button onclick="state.feedTab='${t.id}';render()" class="tab-btn ${state.feedTab === t.id ? 'active' : ''}">${t.label}</button>`).join('')}
+              </div>
+
+              ${state.feedTab !== 'playbooks' ? `
+                <div class="seg-wrap">
+                  ${[
+                    { id: 'all', label: '全部' },
+                    { id: 'free', label: '免费' },
+                    { id: 'pro', label: 'Pro 专享' }
+                  ].map(a => `<button onclick="state.accessFilter='${a.id}';render()" class="seg-btn ${state.accessFilter === a.id ? 'active' : ''}">${a.label}</button>`).join('')}
+                </div>
+              ` : `<span class="text-xs muted">按真实案例归类 · 点击看步骤与反例</span>`}
+            </div>
+
+            ${state.feedTab === 'playbooks' ? renderPlaybooksList() : `
+              <div class="flex items-center gap-2 scroll-x" style="padding-bottom:2px;">
+                ${[
+                  { id: 'all', label: '全部赛道' },
+                  { id: 'content-ip', label: '内容与IP' },
+                  { id: 'marketing-commerce', label: '营销与跨境' },
+                  { id: 'vibe-coding', label: 'Vibe Coding' },
+                  { id: 'agent-workflow', label: 'Agent工作流' },
+                  { id: 'skill', label: 'Skill上新' },
+                  { id: 'event', label: '活动回放' }
+                ].map(c => `<button onclick="state.channelFilter='${c.id}';render()" class="chip-btn ${state.channelFilter === c.id ? 'active' : ''}">${c.label}</button>`).join('')}
+              </div>
+
+              <div class="flex flex-col gap-3">
+                ${filtered.length === 0 ? `<div class="card muted" style="text-align:center;padding:36px;">当前筛选条件下暂无演示条目，点“全部赛道 / 全部”查看完整内容流。</div>` : filtered.map(renderFeedCard).join('')}
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs muted" style="padding-top:6px;">
+                <span>第 1 页 · 底层采用 SSR 标准分页 + 全站 Markdown 输出，确保 SEO & GEO 全量抓取</span>
+                <div class="flex items-center gap-1">
+                  <span class="pill-muted">1</span>
+                  <button onclick="showToast('演示分页：线上指向 /learn?page=2 标准归档页')" class="btn-ghost-sm">2</button>
+                  <button onclick="showToast('演示分页：线上指向 /learn?page=3 标准归档页')" class="btn-ghost-sm">3</button>
+                </div>
+              </div>
+            `}
+          </div>
+
+          <!-- Right Sidebar -->
+          <aside class="flex flex-col gap-4">
+            <div class="card flex flex-col gap-3">
+              <div class="flex items-center justify-between text-xs">
+                <span class="muted" style="font-weight:600;">POCOMIND PRO</span>
+                <span class="mono" style="font-weight:600;">¥399 / 年</span>
+              </div>
+              <div class="h3">解锁全部 OPC 真账本复盘 + 100+ 商业级 Skill + 无限 MCP 查询</div>
+              <div class="flex flex-col gap-1 text-xs muted" style="line-height:1.6;">
+                <div>• 全站深度商业复盘、真账本与茶话会完整回放</div>
+                <div>• 100+ 自研 Skill / 工作流包一键下载与 MCP 调用</div>
+                <div>• 专属付费共学群 & 发布「破壳项目」获智囊团点评</div>
+                <div>• 优秀实践者可晋升 Genesis，参与企业单协作分成</div>
+              </div>
+              <div class="flex gap-2" style="padding-top:4px;">
+                <button onclick="toggleProMode()" class="btn-primary flex-1">${state.isPro ? '当前已解锁（切回访客）' : '立即体验 Pro 解锁态'}</button>
+                <button onclick="navigate('pro')" class="btn-outline">权益对比</button>
+              </div>
+            </div>
+
+            ${state.feedTab !== 'playbooks' ? `
+              <div class="card flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <h2 class="h2" style="font-size:14px;">可复用 OPC 增长打法</h2>
+                  <button onclick="state.feedTab='playbooks';render()" class="link-txt text-xs">全部打法 →</button>
+                </div>
+                <div class="flex flex-col gap-2">
+                  ${PLAYBOOKS.slice(0, 2).map(pb => `
+                    <div onclick="openPlaybookModal('${pb.id}')" class="sub-box card-hover flex flex-col gap-1">
+                      <div class="flex items-center justify-between text-xs muted">
+                        <span>${pb.category} · ${pb.code}</span>
+                        <span class="mono">${pb.casesCount} 个案例</span>
+                      </div>
+                      <div class="text-xs" style="font-weight:500;line-height:1.45;">${pb.title}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="card flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h2 class="h2" style="font-size:14px;">热门自研 Skill</h2>
+                <button onclick="navigate('skills')" class="link-txt text-xs">100+ 全部 →</button>
+              </div>
+              <div class="flex flex-col">
+                ${SKILLS.slice(0, 4).map((sk, idx) => `
+                  <div onclick="openSkillModal('${sk.id}')" class="flex items-start justify-between gap-2 ${idx > 0 ? 'divider-t' : ''}" style="padding:9px 0;cursor:pointer;">
+                    <div class="min-w-0">
+                      <div class="text-xs truncate" style="font-weight:500;">${sk.name}</div>
+                      <div class="text-xs muted" style="margin-top:2px;">${sk.dept} · ${sk.users}</div>
+                    </div>
+                    <div class="shrink-0">${badgeHtml(sk.access)}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="card flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <h2 class="h2" style="font-size:14px;">本周共学与活动</h2>
+                <button onclick="navigate('events')" class="link-txt text-xs">全部 →</button>
+              </div>
+              <div class="flex flex-col gap-2">
+                ${EVENTS.slice(0, 2).map(ev => `
+                  <div onclick="navigate('events')" class="sub-box card-hover flex flex-col gap-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="muted">${ev.date}</span>
+                      ${badgeHtml(ev.access, ev.access === 'free' ? '免费直播' : 'Pro/Genesis')}
+                    </div>
+                    <div class="text-xs" style="font-weight:500;line-height:1.45;">${ev.title}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="sub-box flex flex-col gap-2" style="padding:18px;">
+              <div class="text-xs muted" style="font-weight:500;">企业 AI 落地 · 立足深圳</div>
+              <div class="h3" style="font-size:14px;">需要为团队定制 AI 应用、工作流或 GEO 品牌搜索？</div>
+              <div class="text-xs muted" style="line-height:1.6;">20+ 应用交付、10+ 企业内部系统经验，由 Pocomind 核心研发团队直接交付。</div>
+              <button onclick="navigate('business')" class="btn-outline w-full" style="margin-top:4px;">了解企业合作 (/business) →</button>
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderPlaybooksList() {
+      return `
+        <div class="grid-2">
+          ${PLAYBOOKS.map(pb => `
+            <div onclick="openPlaybookModal('${pb.id}')" class="card card-hover flex flex-col justify-between gap-3">
+              <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="badge-tag" style="color:var(--foreground,#141413);font-weight:500;">${pb.category} · ${pb.code}</span>
+                  <span class="mono muted">${pb.casesCount} 个验证案例</span>
+                </div>
+                <div class="h3" style="font-size:14px;">${pb.title}</div>
+                <div class="text-xs muted" style="line-height:1.6;">${pb.why}</div>
+              </div>
+              <div class="divider-t flex items-center justify-between text-xs muted" style="padding-top:10px;">
+                <span class="truncate" style="padding-right:8px;">案例：${pb.cases[0]}</span>
+                <span class="link-txt shrink-0">看步骤 →</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderFeedCard(item) {
+      const typeLabelMap = {
+        curated: '公众号精选策展', overseas: '海外一手拆解', case: 'OPC 实战复盘',
+        tutorial: '原创 AI 教程', skill: '自研 Skill 上新', event: '茶话会回放', pulse: '破壳动态'
+      };
+      return `
+        <article onclick="navigate('article',{articleId:'${item.id}'})" class="card card-hover flex flex-col gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="badge-tag">${item.channelName}</span>
+              <span class="muted">${typeLabelMap[item.cardType]}</span>
+              ${item.cardType === 'curated' ? `<span class="muted">· 原载：${item.sourceAccount}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-2">
+              ${item.skillCount > 0 ? `<span class="badge-tag" style="color:var(--foreground,#141413);">含 ${item.skillCount} 个 Skill</span>` : ''}
+              ${badgeHtml(item.access, item.access === 'free' ? '免费' : 'Pro 专享')}
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1" style="padding:2px 0;">
+            ${item.columnName ? `<div class="text-xs link-txt">${item.columnName}</div>` : ''}
+            <h3 class="h3">${item.title}</h3>
+            <p class="text-xs muted clamp-2" style="margin:0;line-height:1.6;">${item.summary}</p>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs muted" style="padding-top:4px;">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong style="color:var(--foreground,#141413);font-weight:500;">${item.author}</strong>
+              <span class="pill-muted" style="padding:1px 6px;">${item.authorBadge}</span>
+              <span>· ${item.readTime}</span>
+              <span>· ${item.date}</span>
+            </div>
+            <div class="flex items-center gap-3 mono">
+              <span>${item.views} 读</span>
+              <span>♥ ${item.likes}</span>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function buildArticleMarkdown(item, relatedSkill) {
+      const locked = item.template === 'original_paywall' && !state.isPro;
+      return `---
+title: "${item.title}"
+url: "https://pocomind.com${item.url}"
+channel: "${item.channelName}"
+access: "${item.access}"
+author: "${item.author}"
+related_skill: "${relatedSkill.id}"
+---
+
+# ${item.title}
+
+> 摘要：${item.summary}
+
+## 核心结论（可供 AI 引擎直接引用）
+- 所属 OPC 赛道：${item.channelName}
+- 关联可复用 Skill：${relatedSkill.name}（安装：npx skills add pocomind/opc-skills）
+
+${locked
+  ? `## 公开方法论框架（前 40%）
+1. 先拿可交互原型向目标客户验证收费意愿，收到首笔预付款再开发；
+2. 跳过大而全功能，用 Vibe Coding + 业务 Skill 14 天交付极窄核心闭环；
+3. 拿真实业务数据跑通验收。
+
+> [PAYWALL] 剩余 60% 深度真账本、完整 Prompt 架构与 2 个商业级 Skill 需 Pocomind Pro 会员 API Key 解锁（https://pocomind.com/pro）。`
+  : `## 完整实操与结构化要点（已开放/已解锁）
+1. 需求验证：锁定高频刚需或高客单痛点，拒绝泛模板价格战；
+2. AI 自动化杠杆：把重复操作封装为 Pocomind Skill，单人实现 5 人团队交付效率；
+3. 变现闭环：低价/免费入口获客，核心利润来自年度订阅、高阶工作流或 B 端交付。
+
+## 配套调用命令
+$ npx skills add pocomind/opc-skills`}`;
+    }
+
+    function renderArticle(articleId) {
+      const item = FEED_ITEMS.find(x => x.id === articleId) || FEED_ITEMS[0];
+      const relatedSkill = SKILLS.find(s => s.id === item.relatedSkillId) || SKILLS[0];
+      const mdText = buildArticleMarkdown(item, relatedSkill);
+
+      const templateSwitcher = `
+        <div class="sub-box flex flex-wrap items-center justify-between gap-2 text-xs" style="margin-bottom:20px;">
+          <strong style="color:var(--foreground,#141413);">一键对比 3 套标准内容页模板：</strong>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="navigate('article',{articleId:'art-wechat-1'})" class="${item.template === 'curated_wechat' ? 'btn-primary' : 'btn-outline'}" style="padding:5px 10px;">模板1：公众号策展（免费）</button>
+            <button onclick="navigate('article',{articleId:'art-free-geo'})" class="${item.template === 'original_free' ? 'btn-primary' : 'btn-outline'}" style="padding:5px 10px;">模板2：原创 SEO/GEO 全免费</button>
+            <button onclick="navigate('article',{articleId:'art-pro-case'})" class="${item.template === 'original_paywall' ? 'btn-primary' : 'btn-outline'}" style="padding:5px 10px;">模板3：原创软付费墙（Pro）</button>
+          </div>
+        </div>
+      `;
+
+      let bodyHtml = '';
+      if (state.articleViewMode === 'markdown') {
+        bodyHtml = `
+          <div class="flex flex-col gap-3">
+            <div class="sub-box flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="muted">Agent / GEO 纯净 Markdown 视图（同 URL 加 <code class="mono">.md</code> 访问，软付费墙同样严格拦截未解锁正文）</span>
+              <button onclick="copyText(document.getElementById('md-source').textContent, '已复制纯净 Markdown，可直接喂给 Claude / ChatGPT / Cursor')" class="btn-primary" style="padding:5px 10px;">复制喂给 AI</button>
+            </div>
+            <pre id="md-source" class="code-box">${mdText.replace(/</g, '&lt;')}</pre>
+          </div>
+        `;
+      } else if (item.template === 'curated_wechat') {
+        bodyHtml = `
+          <div class="sub-box flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <div style="font-weight:600;">破壳精选收录 · 过渡期优质行业文摘</div>
+              <div class="muted" style="margin-top:2px;">原载于公众号「${item.sourceAccount}」 · 原作者：${item.originalAuthor} · 已由 Pocomind AI 工作流 + 编辑部结构化提炼</div>
+            </div>
+            <span class="badge-free">100% 免费开放</span>
+          </div>
+
+          <div class="sub-box flex flex-col gap-3" style="padding:18px;">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <strong>Pocomind 破壳导读（30%+ 原创结构化增量）</strong>
+              <span class="muted">规避重复内容降权 · 提升 GEO 引用</span>
+            </div>
+            <div class="text-sm" style="line-height:1.65;"><strong>核心判断：</strong>虚拟资料不是拼谁资料全，而是拼<strong>“细分场景重构 + AI 交付速度”</strong>。适合刚起步的 OPC 用极低成本跑通前 3 万元现金流。</div>
+            <div class="grid-3 text-xs">
+              <div class="card" style="padding:12px;"><div style="font-weight:600;margin-bottom:4px;">1. 选品公式</div><div class="muted">避开泛模板，盯紧“带截止日期的刚需”（考证/求职/投标/细分 SOP）。</div></div>
+              <div class="card" style="padding:12px;"><div style="font-weight:600;margin-bottom:4px;">2. AI 提效杠杆</div><div class="muted">AI 批量生成 6 页痛点图文 + 评论区关键词回复，单人日管 3 个号。</div></div>
+              <div class="card" style="padding:12px;"><div style="font-weight:600;margin-bottom:4px;">3. 客单升级</div><div class="muted">¥19.9 资料只是钩子，利润来自后续 ¥299 模板库与 1v1 咨询。</div></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-3 text-sm" style="line-height:1.75;">
+            <h2 class="h2" style="padding-top:6px;">一、为什么 90% 做虚拟资料的人卡在月入 2000？</h2>
+            <p class="muted" style="margin:0;">（此处为经授权转载正文或编辑部结构化深度笔记节选）原文指出，大多数新手直接搬运“1000 套通用模板”，陷入 9.9 元价格战。而做到月入 3 万+ 的一人公司，通常只做高度聚焦的单一细分场景。</p>
+            <h2 class="h2" style="padding-top:6px;">二、单人跑通闭环的 4 步实操 SOP</h2>
+            <ol class="muted" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+              <li><strong style="color:var(--foreground,#141413);">需求验证（第 1–3 天）</strong>：在小红书抓近 30 天点赞 &gt; 300 但粉丝 &lt; 2000 的低粉爆款。</li>
+              <li><strong style="color:var(--foreground,#141413);">AI 重构交付物（第 4–7 天）</strong>：把零散知识做成“拿来就能填表/复制”的飞书或 Notion 模版。</li>
+              <li><strong style="color:var(--foreground,#141413);">内容矩阵铺量（第 8–20 天）</strong>：固定 3 种高转化图文结构，每日测试点击率与收藏率。</li>
+              <li><strong style="color:var(--foreground,#141413);">私域沉淀与复购</strong>：在资料包第 1 页预留更新入口，持续转化高客单产品。</li>
+            </ol>
+            <div style="padding:12px;border:1px dashed var(--border,#dcdcd6);border-radius:8px;" class="text-xs muted">
+              版权与收录说明：本文为 Pocomind 破壳社区精选学习笔记，观点归原作者「${item.originalAuthor}」及公众号「${item.sourceAccount}」所有。如原作者希望补充外链或下架，请联系 hello@pocomind.com。
+            </div>
+          </div>
+
+          <div class="sub-box flex flex-wrap items-center justify-between gap-4" style="padding:18px;">
+            <div class="flex flex-col gap-1">
+              <div class="text-xs link-txt">把外部好文洗成 Pocomind 站内转化</div>
+              <div class="h3" style="font-size:14px;">直接领取配套自研 Skill：${relatedSkill.name}</div>
+              <div class="text-xs muted">已把文中选品与图文重构流程封装成一键可用 Skill，并可继续看同赛道 Pro 深度复盘。</div>
+            </div>
+            <div class="flex gap-2 shrink-0">
+              <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary">查看配套 Skill</button>
+              <button onclick="navigate('article',{articleId:'art-pro-case'})" class="btn-outline">看 Pro 深度复盘</button>
+            </div>
+          </div>
+        `;
+      } else if (item.template === 'original_free') {
+        bodyHtml = `
+          <div class="sub-box flex flex-col gap-2" style="padding:18px;">
+            <div class="text-xs" style="font-weight:600;">核心定义与结论（GEO 结构化摘要 · 便于 AI 引擎直接引用）</div>
+            <div class="text-sm" style="line-height:1.65;">
+              ${item.cardType === 'overseas'
+                ? '<strong>案例提炼：</strong>一位欧洲独立开发者针对 Shopify 商家的多语种售后痛点，用 1 周开发轻量插件并在 r/shopify 社区精准答疑获取首批付费客户，零广告做到 <strong>$14.2K MRR</strong>。极适合国内出海 OPC 结合中文供应链或跨境客服场景复刻。'
+                : '<strong>GEO（生成式引擎优化）</strong>是指面向豆包、DeepSeek、ChatGPT 等 AI 搜索的内容组织方法。单站子目录聚合 + <code class="mono text-xs">llms.txt</code> + 每页纯净 Markdown 版 + 结构化 FAQ，是 2026 年获得零成本精准流量的最优解。'}
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-4 text-sm" style="line-height:1.75;">
+            <h2 class="h2">一、核心实操拆解（免费全开放 · 主攻长尾 SEO/GEO）</h2>
+            <p class="muted" style="margin:0;">单站架构下，所有免费教程、海外一手拆解与工具评测都沉淀在 <code class="mono" style="padding:2px 6px;border-radius:4px;background:var(--secondary,#ecece7);font-size:12px;">pocomind.com/*</code> 根域下，用高质量长尾流量不断推高主站权威度，再通过关联 Skill 与 Pro 专栏完成转化。</p>
+
+            <div class="scroll-x">
+              <table class="data-table">
+                <thead><tr><th>关键环节</th><th>低效做法</th><th>Pocomind 实战标准</th></tr></thead>
+                <tbody>
+                  <tr><td style="color:var(--foreground,#141413);font-weight:500;">内容结构</td><td>纯长段落叙事，无结论</td><td>首段直接给定义 + 量化表格 + 3 问 FAQ</td></tr>
+                  <tr><td style="color:var(--foreground,#141413);font-weight:500;">AI 友好度</td><td>仅人类 HTML，无接口</td><td>支持 .md 纯净版 + llms.txt + Skill MCP 调用</td></tr>
+                  <tr><td style="color:var(--foreground,#141413);font-weight:500;">变现衔接</td><td>看完即走，无钩子</td><td>绑定对应自研 Skill 与同赛道 Pro 复盘</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h2 class="h2">二、常见问题（FAQ · Schema 结构化区块）</h2>
+            <div class="flex flex-col gap-2">
+              <div class="sub-box text-xs">
+                <div style="font-weight:600;">Q1：海外一手案例拆解为什么比单纯搬运中文公众号更利于 SEO/GEO？</div>
+                <div class="muted" style="margin-top:4px;">海外 Reddit/X 真实收入案例在中文互联网几乎是 0 重复度的独家增量语料，经本土化改写后极易拿到搜索引擎首屏排名和 AI 引擎首发引用。</div>
+              </div>
+              <div class="sub-box text-xs">
+                <div style="font-weight:600;">Q2：文章页提供 .md 纯净版会不会被白嫖付费内容？</div>
+                <div class="muted" style="margin-top:4px;">不会。免费页输出完整 Markdown 换取最大 GEO 曝光；Pro 付费页未携带有效 API Key 时，Markdown 版同样只输出前 40% 公开框架。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sub-box flex flex-wrap items-center justify-between gap-4" style="padding:18px;">
+            <div>
+              <div class="h3" style="font-size:14px;">免费获取本文配套工具：${relatedSkill.name}</div>
+              <div class="text-xs muted" style="margin-top:2px;">也可通过 MCP 直接在 Claude Code / Cursor 里调用。</div>
+            </div>
+            <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary shrink-0">打开配套 Skill →</button>
+          </div>
+        `;
+      } else {
+        bodyHtml = `
+          <div class="grid-4 sub-box text-xs">
+            <div><div class="muted">开发周期</div><div style="font-weight:650;font-size:14px;margin-top:2px;">14 天</div></div>
+            <div><div class="muted">首单合同额</div><div style="font-weight:650;font-size:14px;margin-top:2px;">¥180,000 / 年</div></div>
+            <div><div class="muted">AI 工具月成本</div><div style="font-weight:650;font-size:14px;margin-top:2px;">¥420 / 月</div></div>
+            <div><div class="muted">附带交付物</div><div style="font-weight:650;font-size:14px;margin-top:2px;">2 个商业 Skill</div></div>
+          </div>
+
+          <div class="flex flex-col gap-3 text-sm" style="line-height:1.75;">
+            <h2 class="h2">一、为什么放弃通用 SaaS，改做“极窄外贸报价工具”？</h2>
+            <p class="muted" style="margin:0;">做外贸第 7 年，我发现老板们根本不缺 CRM，最痛的是<strong>“客户发来一份杂乱的 PDF/邮件询盘，业务员要花 4 小时核对 BOM、算汇率毛利、拼英文报价单”</strong>。我用 Vibe Coding 搭建了一个只解决这一步的 Web 小工具，直接切进 3 家深圳工厂的日常流程。</p>
+
+            <h2 class="h2">二、14 天从想法到收款的整体框架（前 40% 公开可抓取）</h2>
+            <ul class="muted" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+              <li><strong style="color:var(--foreground,#141413);">Day 1–3</strong>：没写一行代码，拿 AI 原型找 5 个老客户问“值不值 ¥3 万/年”，预收 2 笔定金。</li>
+              <li><strong style="color:var(--foreground,#141413);">Day 4–10</strong>：用 Vibe Coding + Pocomind「询盘解析 Skill」跑通核心流程，砍掉所有非必要后台。</li>
+              <li><strong style="color:var(--foreground,#141413);">Day 11–14</strong>：导入 300 条历史 SKU 实测准确率达 96%，正式签下 6 家年度订阅客户。</li>
+            </ul>
+          </div>
+
+          ${!state.isPro ? `
+            <div class="paywall-blur-wrap">
+              <div class="flex flex-col gap-2 text-sm muted" style="opacity:0.55;user-select:none;line-height:1.7;">
+                <h2 class="h2" style="color:var(--foreground,#141413);">三、完整真账本、核心 Prompt 架构与客户成交话术</h2>
+                <p style="margin:0;">在真实交付中，最大的坑并不是模型准确率，而是客户非标附件的异常处理与报价权限隔离。下面是我完整开源给破壳 Pro 会员的数据库表结构、2 个可直接导入的商业级 Skill 源码以及签下 18 万年单的报价单模板……</p>
+              </div>
+              <div class="paywall-fade"></div>
+            </div>
+
+            <div class="sub-box flex flex-col items-center gap-4" style="padding:24px;text-align:center;">
+              <div class="flex flex-col items-center gap-1">
+                <span class="pill-muted">Pro 会员专享深度内容</span>
+                <h3 class="h3" style="font-size:16px;margin-top:4px;">解锁剩余 60% 实战细节、真账本与商业 Skill</h3>
+              </div>
+              <div class="grid-2 w-full text-xs muted" style="max-width:460px;text-align:left;gap:8px;">
+                <div class="card" style="padding:10px;">✓ 剩余 3,800 字完整实操拆解</div>
+                <div class="card" style="padding:10px;">✓ 18 万营收真实成本收益账本</div>
+                <div class="card" style="padding:10px;">✓ 2 个商业级 Skill 一键导入/MCP</div>
+                <div class="card" style="padding:10px;">✓ 52 分钟作者录屏答疑回放</div>
+              </div>
+              <div class="flex flex-wrap justify-center gap-2">
+                <button onclick="toggleProMode()" class="btn-primary" style="padding:10px 18px;">开通 Pocomind Pro（¥399/年 · 点此模拟解锁）</button>
+                <button onclick="navigate('pro')" class="btn-outline" style="padding:10px 16px;">查看全部 Pro 权益</button>
+              </div>
+            </div>
+          ` : `
+            <div class="sub-box flex flex-col gap-4" style="padding:20px;">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs" style="font-weight:600;color:var(--success,#16a34a);">✓ Pro 会员已解锁全部深度内容与附件</span>
+                <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary">一键导入配套商业 Skill</button>
+              </div>
+              <h2 class="h2">三、真实成本与收入账本（100% 透明）</h2>
+              <div class="scroll-x">
+                <table class="data-table" style="background:var(--card,#ffffff);">
+                  <thead><tr><th>科目</th><th>金额</th><th>备注</th></tr></thead>
+                  <tbody>
+                    <tr><td style="color:var(--foreground,#141413);">6 家工厂年费订阅</td><td class="mono" style="color:var(--success,#16a34a);font-weight:600;">+¥180,000</td><td>客单价 ¥30,000/年，首付 50%</td></tr>
+                    <tr><td style="color:var(--foreground,#141413);">大模型 API + 云服务器</td><td class="mono">-¥5,040/年</td><td>按实际 Token 消耗计费，毛利超 95%</td></tr>
+                    <tr><td style="color:var(--foreground,#141413);">交付部署耗时</td><td class="mono">每家 2 天</td><td>导入对方历史价格表即可跑通</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <h2 class="h2">四、避坑复盘：如何让传统工厂老板愿意为“一人公司”付 3 万？</h2>
+              <p class="muted text-sm" style="margin:0;line-height:1.7;">不要跟老板聊大模型参数，直接拿他上周真实的一份 20 页英语询盘当场跑出 95% 准确的报价单，再用「按结果验收 + Pocomind 社区背书」打消单人交付信任顾虑。</p>
+            </div>
+          `}
+        `;
+      }
+
+      return `
+        ${templateSwitcher}
+        <div class="layout-main">
+          <article class="card flex flex-col gap-5" style="padding:26px;">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs muted">
+              <button onclick="navigate('home')" class="muted">← 返回首页信息流</button>
+              <div class="seg-wrap">
+                <button onclick="state.articleViewMode='reader';render()" class="seg-btn ${state.articleViewMode === 'reader' ? 'active' : ''}">阅读版</button>
+                <button onclick="state.articleViewMode='markdown';render()" class="seg-btn mono ${state.articleViewMode === 'markdown' ? 'active' : ''}">.md 喂给 AI</button>
+              </div>
+            </div>
+
+            <header class="flex flex-col gap-2 divider-b" style="padding-bottom:16px;">
+              <div class="flex flex-wrap items-center gap-2">
+                ${badgeHtml(item.access, item.access === 'free' ? '免费内容' : 'Pro 会员专享')}
+                <span class="text-xs muted">${item.channelName} · ${item.readTime} · ${item.date}</span>
+              </div>
+              <h1 class="h1">${item.title}</h1>
+              <div class="flex flex-wrap items-center gap-2 text-xs muted">
+                <strong style="color:var(--foreground,#141413);font-weight:500;">${item.author}</strong>
+                <span class="pill-muted" style="padding:1px 6px;">${item.authorBadge}</span>
+                <span>· ${item.views} 阅读 · ♥ ${item.likes}</span>
+              </div>
+            </header>
+
+            ${bodyHtml}
+          </article>
+
+          <aside class="flex flex-col gap-4">
+            <div class="card flex flex-col gap-3">
+              <div class="text-xs muted">本文关联 Skill</div>
+              <div class="h3" style="font-size:14px;">${relatedSkill.name}</div>
+              <div class="text-xs muted" style="line-height:1.6;">${relatedSkill.desc}</div>
+              <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary w-full">查看 / 复制此 Skill</button>
+            </div>
+            <div class="card flex flex-col gap-2">
+              <div class="h3" style="font-size:14px;margin-bottom:4px;">同赛道精选推荐</div>
+              ${FEED_ITEMS.filter(x => x.id !== item.id).slice(0, 3).map(rec => `
+                <div onclick="navigate('article',{articleId:'${rec.id}'})" class="sub-box card-hover flex flex-col gap-1">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="muted">${rec.channelName}</span>
+                    ${badgeHtml(rec.access)}
+                  </div>
+                  <div class="text-xs" style="font-weight:500;line-height:1.45;">${rec.title}</div>
+                </div>
+              `).join('')}
+            </div>
+          </aside>
+        </div>
+      `;
+    }
+
+    function renderMcpPage() {
+      return `
+        <div class="flex flex-col gap-6" style="max-width:820px;margin:0 auto;">
+          <div class="divider-b flex flex-col gap-2" style="padding-bottom:16px;">
+            <div class="text-xs mono muted">POCOMIND / MCP & AGENT SKILL</div>
+            <h1 class="h1">把 Pocomind 案例库与 100+ 自研 Skill 接进你的 AI</h1>
+            <p class="text-sm muted" style="margin:0;line-height:1.6;">不止让人读文章，而是让你的 Claude Code、Cursor、Codex 或任意支持 MCP 的智能体，直接检索 OPC 变现案例、调用商业级工作流 Skill。</p>
+          </div>
+
+          <div class="card flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="h2">方式一：30 秒安装 Skill（免登录即可试用）</h2>
+              <span class="badge-free">每日 20 次免费查询</span>
+            </div>
+            <div class="sub-box flex flex-wrap items-center justify-between gap-2">
+              <code class="mono text-xs">npx skills add pocomind/opc-skills</code>
+              <button onclick="copyText('请帮我运行 npx skills add pocomind/opc-skills 安装 Pocomind Skill，装好后告诉我有哪些 OPC 免费 Skill 可用。', '已复制安装提示词！直接粘贴给你的 AI')" class="btn-primary">复制发给 AI</button>
+            </div>
+            <div class="grid-2 text-xs">
+              <div class="sub-box flex flex-col gap-2">
+                <strong>装完直接这样问（场景 1：找方向）</strong>
+                <div class="muted" style="line-height:1.6;">“用 Pocomind 查最近 30 天适合 1 个人做的 AI 跨境或轻产品案例，给我 3 个切入方向和预估成本。”</div>
+                <button onclick="copyText('用 Pocomind 查最近 30 天适合 1 个人做的 AI 跨境或轻产品案例，给我 3 个切入方向和预估成本。', '已复制提问')" class="link-txt" style="text-align:left;">复制这句 →</button>
+              </div>
+              <div class="sub-box flex flex-col gap-2">
+                <strong>装完直接这样问（场景 2：直接干活）</strong>
+                <div class="muted" style="line-height:1.6;">“调用 Pocomind 的 GEO 体检 Skill，扫描我现在的官网文案，生成 10 个高意图问答块和 llms.txt。”</div>
+                <button onclick="copyText('调用 Pocomind 的 GEO 体检 Skill，扫描我现在的官网文案，生成 10 个高意图问答块和 llms.txt。', '已复制提问')" class="link-txt" style="text-align:left;">复制这句 →</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card flex flex-col gap-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="h2">方式二：绑定个人 MCP API Key（Pro 会员解锁全量）</h2>
+              ${badgeHtml(state.isPro ? 'pro' : 'free', state.isPro ? 'Pro 全量额度已激活' : '免费试用中')}
+            </div>
+            <div class="grid-2 text-xs">
+              <div class="sub-box flex flex-col gap-1" style="line-height:1.7;">
+                <strong>免费试查权限</strong>
+                <div class="muted">• 每日 20 次公开案例 / 增长打法查询</div>
+                <div class="muted">• 20+ 基础版自研 Skill 调用</div>
+                <div class="muted">• 各地 OPC 政策与算力券查询</div>
+              </div>
+              <div class="sub-box flex flex-col gap-1" style="line-height:1.7;border-color:var(--border,#cfcfc8);">
+                <strong>Pro 会员个人 Key 权限</strong>
+                <div>• 无限次检索全站 OPC 真账本案例库</div>
+                <div>• 完整调用 100+ 商业级工作流 Skill</div>
+                <div>• 直接读取付费文章完整 Markdown 与附件</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${state.isPro
+                ? `<span class="sub-box mono text-xs" style="padding:7px 12px;">pm_pro_live_9f8a2e...41b7</span>
+                   <button onclick="copyText('pm_pro_live_9f8a2e7c3d1041b7', '已复制演示 Pro API Key')" class="btn-primary">复制我的 API Key</button>`
+                : `<button onclick="toggleProMode()" class="btn-primary">切换 Pro 会员体验生成专属 API Key</button>`}
+              <button onclick="openLlmsModal()" class="btn-outline">预览 pocomind.com/llms.txt</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLearn() {
+      const items = FEED_ITEMS.filter(x => state.learnChannel === 'all' || x.channel === state.learnChannel);
+      return `
+        <div class="flex flex-col gap-6">
+          <div class="flex flex-wrap items-end justify-between gap-3 divider-b" style="padding-bottom:16px;">
+            <div>
+              <h1 class="h1">学习中心 · OPC 四大垂直主战场</h1>
+              <p class="text-sm muted" style="margin:4px 0 0;">按一人公司真实变现赛道组织内容，免费入门打基础，Pro 专栏抄作业跑闭环。</p>
+            </div>
+            <button onclick="navigate('pro')" class="btn-primary">直达 Pro 会员专享库 (/pro) →</button>
+          </div>
+
+          <div class="grid-4">
+            ${CHANNELS.map((ch, idx) => `
+              <button onclick="state.learnChannel = state.learnChannel==='${ch.id}' ? 'all' : '${ch.id}'; render()" class="card card-hover flex flex-col gap-2" style="text-align:left;padding:16px;${state.learnChannel === ch.id ? 'background:var(--secondary,#eaeae4);border-color:var(--foreground,#141413);' : ''}">
+                <div class="flex items-center justify-between text-xs muted mono w-full">
+                  <span>0${idx + 1}</span><span>${ch.count} 篇实战</span>
+                </div>
+                <div class="h3" style="font-size:14px;">${ch.full}</div>
+                <div class="text-xs muted" style="line-height:1.55;">${ch.desc}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="grid-2">
+            <section class="card flex flex-col gap-3">
+              <div class="flex items-center justify-between divider-b" style="padding-bottom:10px;">
+                <h2 class="h2" style="font-size:14px;">免费学习板块（公众号策展 / 海外拆解 / 入门）</h2>
+                <span class="text-xs muted">SEO/GEO 开放区</span>
+              </div>
+              <div class="flex flex-col gap-2">
+                ${items.filter(i => i.access === 'free').map(i => `
+                  <div onclick="navigate('article',{articleId:'${i.id}'})" class="sub-box card-hover flex flex-col gap-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="muted">${i.channelName}</span>
+                      ${badgeHtml('free', i.cardType === 'curated' ? '公众号策展' : (i.cardType === 'overseas' ? '海外一手拆解' : '原创免费'))}
+                    </div>
+                    <div class="text-sm" style="font-weight:500;">${i.title}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="card flex flex-col gap-3">
+              <div class="flex items-center justify-between divider-b" style="padding-bottom:10px;">
+                <h2 class="h2" style="font-size:14px;">Pro 付费板块（原创复盘 & 系统专栏）</h2>
+                <span class="text-xs muted">100% 原创与可交付模板</span>
+              </div>
+              <div class="flex flex-col gap-2">
+                ${items.filter(i => i.access === 'pro').map(i => `
+                  <div onclick="navigate('article',{articleId:'${i.id}'})" class="sub-box card-hover flex flex-col gap-1">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="muted">${i.channelName}</span>
+                      ${badgeHtml('pro')}
+                    </div>
+                    <div class="text-sm" style="font-weight:500;">${i.title}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSkills() {
+      const depts = ['all', '内容获客部', '营销与跨境部', '产品开发部', '客服与交付部', 'OPC 基建'];
+      const list = SKILLS.filter(s => state.skillDept === 'all' || s.dept === state.skillDept);
+      return `
+        <div class="flex flex-col gap-5">
+          <div class="flex flex-wrap items-end justify-between gap-3 divider-b" style="padding-bottom:16px;">
+            <div>
+              <h1 class="h1">Pocomind Skill 与 OPC 工具库</h1>
+              <p class="text-sm muted" style="margin:4px 0 0;">沉淀自团队 100+ 自研 Skill，按一人公司“数字部门”分类——网页可直接复制，也可通过 MCP 接进 AI 调用。</p>
+            </div>
+            <button onclick="navigate('mcp')" class="btn-outline">一键安装到我的 AI (/mcp) →</button>
+          </div>
+
+          <div class="flex items-center gap-2 scroll-x">
+            ${depts.map(d => `<button onclick="state.skillDept='${d}';render()" class="chip-btn ${state.skillDept === d ? 'active' : ''}">${d === 'all' ? '全部部门' : d}</button>`).join('')}
+          </div>
+
+          <div class="grid-3">
+            ${list.map(sk => `
+              <div onclick="openSkillModal('${sk.id}')" class="card card-hover flex flex-col justify-between gap-4">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="badge-tag">${sk.dept}</span>
+                    ${badgeHtml(sk.access, sk.access === 'free' ? '基础免费' : 'Pro 商业版')}
+                  </div>
+                  <div class="h3" style="font-size:14px;">${sk.name}</div>
+                  <div class="text-xs muted" style="line-height:1.6;">${sk.desc}</div>
+                </div>
+                <div class="divider-t flex items-center justify-between text-xs muted" style="padding-top:12px;">
+                  <span>${sk.costSave}</span>
+                  <span class="link-txt">查看工作流 →</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEvents() {
+      return `
+        <div class="flex flex-col gap-5">
+          <div class="divider-b" style="padding-bottom:16px;">
+            <h1 class="h1">共学活动 & 空中茶话会</h1>
+            <p class="text-sm muted" style="margin:4px 0 0;">每周四晚 8 点免费直播共学 + 深圳线下破壳局 + 往期操盘手茶话会完整回放。</p>
+          </div>
+          <div class="grid-2">
+            ${EVENTS.map(ev => `
+              <div class="card flex flex-col justify-between gap-4">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="badge-tag" style="color:var(--foreground,#141413);font-weight:500;">${ev.status} · ${ev.type}</span>
+                    ${badgeHtml(ev.access, ev.access === 'free' ? '免费报名' : 'Pro / Genesis')}
+                  </div>
+                  <div class="h3">${ev.title}</div>
+                  <div class="text-xs muted">${ev.date} · 主讲：${ev.host} · ${ev.attendees} 人已参与</div>
+                </div>
+                <div>
+                  ${ev.articleId
+                    ? `<button onclick="navigate('article',{articleId:'${ev.articleId}'})" class="btn-primary">查看回放与文字纪要</button>`
+                    : `<button onclick="showToast('已为您登记报名提醒（原型演示）')" class="btn-primary">立即预约席位</button>`}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderProPage() {
+      return `
+        <div class="flex flex-col gap-6">
+          <div style="text-align:center;max-width:640px;margin:0 auto;">
+            <h1 class="h1">三层成长路径：免费破壳 → Pro 实战 → Genesis 共创</h1>
+            <p class="text-sm muted" style="margin:8px 0 0;">所有外部精选与基础教程永久免费；付费只为独家真账本复盘、商业级 Skill 与高浓度连接买单。</p>
+          </div>
+          <div class="grid-3">
+            <div class="card flex flex-col justify-between gap-5">
+              <div class="flex flex-col gap-3">
+                <div class="text-xs muted">L0 · 免费开放层</div>
+                <div class="mono" style="font-size:26px;font-weight:650;">¥0</div>
+                <div class="text-xs muted">适合刚了解 OPC、想系统入门 AI 的访客</div>
+                <div class="divider-t flex flex-col gap-2 text-xs muted" style="padding-top:12px;">
+                  <div>✓ 每日 OPC 机会雷达 & 公众号精选导读</div>
+                  <div>✓ 海外一手案例拆解 & 原创 GEO 指南</div>
+                  <div>✓ 20+ 基础 Skill（含每日 20 次 MCP 试查）</div>
+                  <div>✓ 每周四公开直播共学 & 免费交流群</div>
+                </div>
+              </div>
+              <button onclick="navigate('home')" class="btn-outline w-full">继续免费浏览</button>
+            </div>
+
+            <div class="card flex flex-col justify-between gap-5" style="border:2px solid var(--foreground,#141413);">
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs" style="font-weight:600;">L1 · Pocomind Pro（主推）</span>
+                  <span class="badge-pro">现金牛主力</span>
+                </div>
+                <div class="mono" style="font-size:26px;font-weight:650;">¥399 <span class="text-xs muted" style="font-weight:400;">/ 年</span></div>
+                <div class="text-xs muted">适合正在跑第一笔收入、需要现成模板与真账本的 OPC</div>
+                <div class="divider-t flex flex-col gap-2 text-xs" style="padding-top:12px;">
+                  <div>✓ 解锁全站全部 OPC 真账本复盘与系统专栏</div>
+                  <div>✓ 100+ 商业级自研 Skill 下载 + 个人无限 MCP Key</div>
+                  <div>✓ 全部空中茶话会完整视频回放</div>
+                  <div>✓ 付费共学群 + 发布「破壳项目」求点评</div>
+                  <div>✓ 垂直实战营享会员专属折扣</div>
+                </div>
+              </div>
+              <button onclick="toggleProMode()" class="btn-primary w-full">${state.isPro ? '当前已处于 Pro 解锁态' : '点击体验 Pro 解锁效果'}</button>
+            </div>
+
+            <div class="sub-box flex flex-col justify-between gap-5" style="padding:20px;">
+              <div class="flex flex-col gap-3">
+                <div class="text-xs muted">L2 · Genesis 核心成员 / 智囊团</div>
+                <div style="font-size:22px;font-weight:650;">审核制 / 贡献晋升</div>
+                <div class="text-xs muted">延续 Pocomind 原有高门槛生态，把优秀实践者变成商业伙伴</div>
+                <div class="divider-t flex flex-col gap-2 text-xs muted" style="padding-top:12px;">
+                  <div>✓ 包含 Pro 全部权益</div>
+                  <div>✓ 主站智囊团展廊与个人专栏分成资格</div>
+                  <div>✓ 优先受邀参与 Pocomind 企业项目协作与分成</div>
+                  <div>✓ 深圳/全国小范围闭门局与 1v1 孵化诊断</div>
+                </div>
+              </div>
+              <button onclick="showToast('Genesis 申请入口：提交你的作品或案例，审核通过或贡献达标即可加入')" class="btn-outline w-full">申请成为 Genesis</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBusiness() {
+      const scopes = [
+        { num: '01', name: '智能体与应用开发', desc: '知识库检索、任务执行型 Agent、小程序与品牌网站交付' },
+        { num: '02', name: '工作流与自动化', desc: '梳理岗位重复流程，封装为团队可复用的 AI 技能与系统集成' },
+        { num: '03', name: '企业 AI 培训与陪跑', desc: '管理层认知课 + 业务骨干岗位实操工作坊 + 训后答疑' },
+        { num: '04', name: 'AIGC 品牌广告与新媒体', desc: 'AI 商业影像广告、专业账号内容策划与达人矩阵合作' },
+        { num: '05', name: 'GEO 与品牌搜索优化', desc: '诊断各大 AI 平台品牌提及率，重构高引用结构化内容体系' },
+        { num: '06', name: '海外内容与社媒增长', desc: 'Reddit 社区运营、海外创作者合作、独立站落地页与转化归因' }
+      ];
+      return `
+        <div class="flex flex-col gap-5">
+          <div class="card flex flex-col gap-4" style="padding:26px;">
+            <div class="text-xs mono muted">POCOMIND / BUSINESS · 同主域高客单转化出口</div>
+            <h1 class="h1">让 AI，进入真正的工作。</h1>
+            <p class="text-sm muted" style="max-width:680px;margin:0;line-height:1.65;">
+              社区的持续实战内容与 100+ 自研 Skill 是我们的能力验证场；当企业需要定制化 AI 应用、工作流落地、团队培训或 GEO 品牌搜索时，由 Pocomind 深圳核心研发团队与 Genesis 专家联合交付。
+            </p>
+            <div class="grid-4" style="padding-top:6px;">
+              <div class="sub-box"><div class="mono" style="font-size:18px;font-weight:650;">20+</div><div class="text-xs muted">交付 AI 小程序/应用</div></div>
+              <div class="sub-box"><div class="mono" style="font-size:18px;font-weight:650;">100+</div><div class="text-xs muted">自研业务 Skill</div></div>
+              <div class="sub-box"><div class="mono" style="font-size:18px;font-weight:650;">100+</div><div class="text-xs muted">企业培训场次</div></div>
+              <div class="sub-box"><div class="mono" style="font-size:18px;font-weight:650;">10+</div><div class="text-xs muted">海外覆盖国家地区</div></div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            ${scopes.map(s => `
+              <div class="card flex flex-col gap-2">
+                <div class="text-xs mono muted">${s.num}</div>
+                <div class="h3" style="font-size:14px;">${s.name}</div>
+                <div class="text-xs muted" style="line-height:1.6;">${s.desc}</div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="sub-box flex flex-wrap items-center justify-between gap-4" style="padding:20px;">
+            <div>
+              <div class="h3">聊聊你的企业 AI 落地需求</div>
+              <div class="text-xs muted" style="margin-top:4px;">交流目标 → 确定范围与报价 → 按约定推进交付 · 微信：PocomindAI / hello@pocomind.com</div>
+            </div>
+            <button onclick="showToast('已打开企业合作咨询通道（沿用现官网咨询表单组件）')" class="btn-primary shrink-0">提交合作咨询 →</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function openSearch() {
+      document.getElementById('search-modal').classList.remove('hidden');
+      const input = document.getElementById('search-input');
+      input.value = '';
+      renderSearchResults();
+      setTimeout(() => input.focus(), 30);
+    }
+    function closeSearch() { document.getElementById('search-modal').classList.add('hidden'); }
+
+    function renderSearchResults() {
+      const q = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const matchedPosts = FEED_ITEMS.filter(p => !q || (p.title + p.summary + p.channelName).toLowerCase().includes(q));
+      const matchedSkills = SKILLS.filter(s => !q || (s.name + s.desc + s.dept).toLowerCase().includes(q));
+      const matchedPlays = PLAYBOOKS.filter(pb => !q || (pb.title + pb.why + pb.category).toLowerCase().includes(q));
+
+      const html = [
+        ...matchedPosts.slice(0, 4).map(p => `
+          <div onclick="closeSearch();navigate('article',{articleId:'${p.id}'})" class="flex items-center justify-between gap-3" style="padding:10px 12px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--sidebar,#f4f4f0)'" onmouseout="this.style.background='transparent'">
+            <div class="min-w-0">
+              <div class="text-xs truncate" style="font-weight:500;">${p.title}</div>
+              <div class="text-xs muted" style="margin-top:2px;">${p.channelName} · ${p.url}</div>
+            </div>
+            ${badgeHtml(p.access)}
+          </div>
+        `),
+        ...matchedPlays.slice(0, 2).map(pb => `
+          <div onclick="closeSearch();openPlaybookModal('${pb.id}')" class="flex items-center justify-between gap-3" style="padding:10px 12px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--sidebar,#f4f4f0)'" onmouseout="this.style.background='transparent'">
+            <div class="min-w-0">
+              <div class="text-xs truncate" style="font-weight:500;">[打法 ${pb.code}] ${pb.title}</div>
+              <div class="text-xs muted" style="margin-top:2px;">${pb.category} · ${pb.casesCount} 个验证案例</div>
+            </div>
+            <span class="badge-free">免费</span>
+          </div>
+        `),
+        ...matchedSkills.slice(0, 3).map(s => `
+          <div onclick="closeSearch();openSkillModal('${s.id}')" class="flex items-center justify-between gap-3" style="padding:10px 12px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--sidebar,#f4f4f0)'" onmouseout="this.style.background='transparent'">
+            <div class="min-w-0">
+              <div class="text-xs truncate" style="font-weight:500;">[Skill] ${s.name}</div>
+              <div class="text-xs muted" style="margin-top:2px;">${s.dept} · ${s.costSave}</div>
+            </div>
+            ${badgeHtml(s.access)}
+          </div>
+        `)
+      ].join('') || `<div class="muted text-xs" style="padding:24px;text-align:center;">未找到匹配项，试试搜「GEO」「外贸」「Shopify」「打法」或「Skill」</div>`;
+
+      document.getElementById('search-results').innerHTML = html;
+    }
+
+    function openSkillModal(skillId) {
+      const sk = SKILLS.find(s => s.id === skillId) || SKILLS[0];
+      const locked = sk.access === 'pro' && !state.isPro;
+      document.getElementById('skill-modal-content').innerHTML = `
+        <div class="flex flex-col gap-4" style="padding:22px;">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex flex-col gap-1">
+              <div class="flex items-center gap-2">
+                <span class="badge-tag">${sk.dept}</span>
+                ${badgeHtml(sk.access, sk.access === 'free' ? '基础免费' : 'Pro 商业级')}
+              </div>
+              <h2 class="h2" style="font-size:17px;margin-top:4px;">${sk.name}</h2>
+              <div class="text-xs muted">${sk.users} · ${sk.costSave}</div>
+            </div>
+            <button onclick="closeSkillModal()" class="btn-ghost-sm">✕</button>
+          </div>
+          <div class="text-sm muted" style="line-height:1.65;">${sk.desc}</div>
+          <div>
+            <div class="text-xs" style="font-weight:600;margin-bottom:6px;">执行步骤（OPC 落地流程）</div>
+            <ol class="text-xs muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+              ${sk.steps.map(st => `<li>${st}</li>`).join('')}
+            </ol>
+          </div>
+          <div class="flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs" style="font-weight:600;">Skill 核心指令 / MCP 调用配置</span>
+              ${!locked ? `<button onclick="copyText(${JSON.stringify(sk.promptPreview)}, '已复制 Skill 指令到剪贴板')" class="btn-ghost-sm">一键复制</button>` : ''}
+            </div>
+            ${locked ? `
+              <div class="sub-box flex flex-col items-center gap-3" style="padding:20px;text-align:center;">
+                <div class="text-xs" style="font-weight:500;">该商业级工作流 Skill 仅对 Pro 会员开放下载与 MCP 调用</div>
+                <button onclick="toggleProMode();openSkillModal('${sk.id}')" class="btn-primary">切换 Pro 会员立即解锁并复制</button>
+              </div>
+            ` : `<pre class="code-box">${sk.promptPreview}</pre>`}
+          </div>
+        </div>
+      `;
+      document.getElementById('skill-modal').classList.remove('hidden');
+    }
+    function closeSkillModal() { document.getElementById('skill-modal').classList.add('hidden'); }
+
+    function openPlaybookModal(pbId) {
+      const pb = PLAYBOOKS.find(p => p.id === pbId) || PLAYBOOKS[0];
+      document.getElementById('playbook-modal-content').innerHTML = `
+        <div class="flex flex-col gap-4" style="padding:22px;">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <div class="text-xs mono muted">${pb.category} · ${pb.code} · ${pb.casesCount} 个验证案例</div>
+              <h2 class="h2" style="margin-top:4px;">${pb.title}</h2>
+            </div>
+            <button onclick="closePlaybookModal()" class="btn-ghost-sm">✕</button>
+          </div>
+          <div class="text-sm muted" style="line-height:1.65;">${pb.why}</div>
+          <div>
+            <div class="text-xs" style="font-weight:600;margin-bottom:6px;">3 步可复用执行流程</div>
+            <ol class="text-xs muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+              ${pb.steps.map(s => `<li>${s}</li>`).join('')}
+            </ol>
+          </div>
+          <div class="sub-box text-xs muted"><strong style="color:var(--foreground,#141413);">避坑反例：</strong>${pb.antiPattern}</div>
+          <div>
+            <div class="text-xs" style="font-weight:600;margin-bottom:6px;">关联真实案例</div>
+            <div class="flex flex-wrap gap-2">${pb.cases.map(c => `<span class="pill-muted">${c}</span>`).join('')}</div>
+          </div>
+        </div>
+      `;
+      document.getElementById('playbook-modal').classList.remove('hidden');
+    }
+    function closePlaybookModal() { document.getElementById('playbook-modal').classList.add('hidden'); }
+
+    function openLlmsModal() { document.getElementById('llms-modal').classList.remove('hidden'); }
+    function closeLlmsModal() { document.getElementById('llms-modal').classList.add('hidden'); }
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearch();
+      } else if (e.key === 'Escape') {
+        closeSearch();
+        closeSkillModal();
+        closePlaybookModal();
+        closeLlmsModal();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
