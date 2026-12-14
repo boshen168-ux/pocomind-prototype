@@ -239,33 +239,64 @@
       line-height: 1.2;
     }
 
-    /* Tier 2: Hairline 3-Column Opportunity Strip (NO heavy boxes!) */
-    .radar-strip {
+    /* Tier 2: OPC 赛道与机会观察 (Distinct Warm-Surface Anchor, Clearly Separated from Borderless Feed) */
+    .opc-section {
+      padding: 28px 0 34px;
       border-top: 1px solid var(--border, #e5e3dc);
       border-bottom: 1px solid var(--border, #e5e3dc);
-      margin-bottom: 42px;
+      margin-bottom: 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .track-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .track-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 13px 15px;
+      border-radius: 11px;
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #e5e3dc);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+    }
+    .track-pill:hover {
+      border-color: var(--accent-warm, #c2410c);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(20, 20, 19, 0.04);
     }
     .radar-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
     }
-    .radar-cell {
-      padding: 22px 24px 22px 0;
+    .radar-card {
+      padding: 18px 20px;
+      border-radius: 13px;
+      background: var(--sidebar, #f3f2ed);
+      border: 1px solid transparent;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: background 0.15s, border-color 0.15s, box-shadow 0.15s, transform 0.15s;
     }
-    .radar-cell + .radar-cell {
-      padding-left: 24px;
-      border-left: 1px solid var(--border, #e5e3dc);
+    .radar-card:hover {
+      background: var(--card, #ffffff);
+      border-color: var(--border, #dcdad3);
+      box-shadow: 0 8px 22px rgba(20, 20, 19, 0.05);
+      transform: translateY(-1px);
     }
-    .radar-cell:last-child { padding-right: 0; }
-    .radar-cell:hover .radar-title { color: var(--accent-warm-ink, #b45309); }
+    .radar-card:hover .radar-title { color: var(--accent-warm-ink, #b45309); }
     .radar-title {
-      font-size: 14.5px;
+      font-size: 15px;
       font-weight: 650;
       line-height: 1.42;
       color: var(--foreground, #141413);
@@ -607,9 +638,8 @@
     }
     @media (max-width: 960px) {
       .hero-stage { grid-template-columns: 1fr; gap: 24px; padding: 28px 0 28px; }
+      .track-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .radar-grid { grid-template-columns: 1fr; }
-      .radar-cell { padding: 16px 0; }
-      .radar-cell + .radar-cell { padding-left: 0; border-left: none; border-top: 1px solid var(--border, #e5e3dc); }
       .layout-main { grid-template-columns: 1fr; gap: 36px; }
       .sticky-sidebar { position: static; }
       .grid-3 { grid-template-columns: 1fr; }
@@ -620,7 +650,7 @@
     @media (max-width: 720px) {
       .desktop-nav, .hide-sm { display: none !important; }
       .mobile-only { display: inline-flex; }
-      .grid-2, .grid-4, .footer-grid { grid-template-columns: 1fr; }
+      .grid-2, .grid-4, .track-strip, .footer-grid { grid-template-columns: 1fr; }
       .container { padding: 0 16px; }
       .feed-title { font-size: 16.5px; }
       .proto-dock { left: 12px; bottom: 12px; }
@@ -844,22 +874,22 @@
 
     const RADAR_ITEMS = [
       {
-        tag: '海外一手观察', metric: '零广告冷启动',
+        tag: '海外一手 OPC 案例', source: '海外社区采集 · 本土化拆解', metric: '零广告冷启动',
         title: '欧洲电商售后多语种插件：如何靠垂直社区拿到首批付费客户',
-        insight: '聚焦单一高频工单痛点，完整拆解冷启动路径与定价结构。',
-        articleId: 'art-overseas-1'
+        insight: '聚焦单一高频工单痛点，完整拆解冷启动路径与订阅定价结构。',
+        actionLabel: '读免费拆解', articleId: 'art-overseas-1'
       },
       {
-        tag: 'GEO 增长支柱', metric: '引用率 10%→60%',
+        tag: 'GEO 增长支柱', source: 'Genesis 智囊团原创', metric: '引用率 10%→60%',
         title: '2026 GEO 实战手册：让豆包、DeepSeek 主动引用你的品牌',
         insight: '150 字定义卡 + 量化对比表 + FAQPage Schema 单站实操标准。',
-        articleId: 'art-free-geo'
+        actionLabel: '看完整手册', articleId: 'art-free-geo'
       },
       {
-        tag: '免费自研工具', metric: '开箱即用 Skill',
-        title: 'GEO 品牌可见度体检 & OPC 政策申报自检助手已免费上线',
-        insight: '无需命令行，一键复制即可核查品牌在 AI 搜索中的结构化缺口。',
-        skillId: 'sk-geo-audit'
+        tag: 'OPC 政策与基建', source: '深圳 / 全国 OPC 扶持库', metric: '免租空间 & 算力券',
+        title: '深圳及全国 OPC 免租空间与算力补贴自检 Skill 免费上线',
+        insight: '输入城市与主体类型，快速匹配可申报园区、算力券与材料清单。',
+        actionLabel: '打开免费 Skill', skillId: 'sk-opc-policy'
       }
     ];
 
@@ -1244,17 +1274,46 @@
           </div>
         </section>
 
-        <!-- TIER 2: Hairline 3-Column Opportunity Ticker Strip (Zero box clutter!) -->
-        <section class="radar-strip">
+        <!-- TIER 2: OPC 赛道与机会观察 (Clear Section Header + 4 OPC Tracks + 3 Opportunity Cards) -->
+        <section class="opc-section">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div class="flex flex-wrap items-baseline gap-3">
+              <h2 class="h2" style="font-size:17.5px;">OPC 赛道与机会观察</h2>
+              <span class="text-xs whisper hide-sm">4 大核心变现方向 · 海外一手拆解 · 智囊团实战 · 政策红利</span>
+            </div>
+            <button onclick="navigate('learn')" class="link-txt text-xs shrink-0">进入全部 4 大赛道 →</button>
+          </div>
+
+          <!-- 4 OPC Vertical Track Quick-Jump Cards -->
+          <div class="track-strip">
+            ${CHANNELS.map((ch, idx) => `
+              <button onclick="navigate('learn',{learnChannel:'${ch.id}'})" class="track-pill">
+                <div class="flex items-center justify-between w-full text-xs mono">
+                  <span style="color:var(--accent-warm-ink,#b45309);font-weight:650;">0${idx + 1}</span>
+                  <span class="whisper">${ch.count} 篇 →</span>
+                </div>
+                <div style="font-size:13.5px;font-weight:650;color:var(--foreground,#111110);">${ch.full}</div>
+                <div class="text-xs whisper truncate">${ch.desc}</div>
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- 3 Warm-Surface Opportunity Radar Cards -->
           <div class="radar-grid">
             ${RADAR_ITEMS.map(r => `
-              <div onclick="${r.articleId ? `navigate('article',{articleId:'${r.articleId}'})` : `openSkillModal('${r.skillId}')`}" class="radar-cell">
-                <div class="flex items-center justify-between gap-2 text-xs">
-                  <span class="section-eyebrow">${r.tag}</span>
-                  <span class="mono whisper tabular">${r.metric}</span>
+              <div onclick="${r.articleId ? `navigate('article',{articleId:'${r.articleId}'})` : `openSkillModal('${r.skillId}')`}" class="radar-card">
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="section-eyebrow">${r.tag}</span>
+                    <span class="mono muted tabular">${r.metric}</span>
+                  </div>
+                  <div class="radar-title">${r.title}</div>
+                  <div class="text-xs muted clamp-2" style="line-height:1.6;">${r.insight}</div>
                 </div>
-                <div class="radar-title">${r.title}</div>
-                <div class="text-xs muted clamp-2" style="line-height:1.6;">${r.insight}</div>
+                <div class="divider-t flex items-center justify-between text-xs" style="padding-top:10px;">
+                  <span class="whisper">${r.source}</span>
+                  <span class="link-txt">${r.actionLabel} →</span>
+                </div>
               </div>
             `).join('')}
           </div>
