@@ -192,62 +192,105 @@
     .link-txt { color: var(--accent-warm-ink, #b45309); font-weight: 500; }
     .link-txt:hover { text-decoration: underline; }
 
-    /* Tier 1: Asymmetric Hero Stage */
-    .hero-stage {
-      padding: 44px 0 38px;
-      display: grid;
-      grid-template-columns: minmax(0, 7fr) minmax(0, 4.6fr);
-      gap: 44px;
-      align-items: center;
+    /* Act 1: Compact Authoritative Editorial Masthead (Tight above-the-fold discipline) */
+    .hero-masthead {
+      padding: 34px 0 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
     }
-    .hero-spotlight {
-      background: var(--card, #ffffff);
-      border: 1px solid var(--border, #e5e3dc);
-      border-radius: 16px;
-      padding: 24px 26px;
-      box-shadow: 0 10px 30px rgba(20, 20, 19, 0.045);
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-      cursor: pointer;
-    }
-    .hero-spotlight::before {
-      content: "";
-      position: absolute;
-      left: 0; top: 0; bottom: 0; width: 3.5px;
-      background: var(--accent-warm, #c2410c);
-    }
-    .hero-spotlight:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 36px rgba(20, 20, 19, 0.075);
-      border-color: var(--muted-foreground, #b8b6ad);
-    }
-    .hero-metric-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      padding: 14px 0;
-      margin: 14px 0 12px;
-      border-top: 1px solid var(--card-border, #eeece6);
-      border-bottom: 1px solid var(--card-border, #eeece6);
-    }
-    .hero-metric-val {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--foreground, #141413);
-      line-height: 1.2;
-    }
-
-    /* Tier 2: OPC 赛道与机会观察 (Distinct Warm-Surface Anchor, Clearly Separated from Borderless Feed) */
-    .opc-section {
-      padding: 28px 0 34px;
-      border-top: 1px solid var(--border, #e5e3dc);
-      border-bottom: 1px solid var(--border, #e5e3dc);
-      margin-bottom: 40px;
+    .hero-masthead-left { max-width: 660px; }
+    .hero-masthead-right {
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      align-items: flex-end;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* Act 2: Distilled 3-Column OPC Track Radar (5 High-Signal Metrics, Zero Copy-Paste Bloat) */
+    .opc-section {
+      padding: 24px 0 32px;
+      border-top: 1px solid var(--border, #e5e3dc);
+      border-bottom: 1px solid var(--border, #e5e3dc);
+      margin-bottom: 38px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .home-radar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .home-radar-card {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #e5e3dc);
+      border-radius: 15px;
+      padding: 20px 20px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+    .home-radar-card:hover {
+      border-color: var(--muted-foreground, #b8b5ac);
+      box-shadow: 0 10px 26px rgba(18, 18, 17, 0.05);
+      transform: translateY(-2px);
+    }
+    .home-radar-card:hover .hrc-title { color: #0d7a53; }
+    .hrc-title {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      line-height: 1.38;
+      margin: 0;
+      color: var(--foreground, #121211);
+      transition: color 0.15s;
+    }
+    .hrc-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 8px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      background: var(--sidebar, #f6f5f0);
+      border: 1px solid var(--card-border, #eeece6);
+    }
+    .hrc-m-val {
+      font-size: 16px;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--foreground, #121211);
+    }
+    .hrc-m-val.up { color: #0d7a53; }
+    .mini-spark {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 22px;
+    }
+    .mini-spark span {
+      width: 5px;
+      border-radius: 2px;
+      display: block;
+    }
+    .hrc-verdict {
+      font-size: 12.5px;
+      line-height: 1.58;
+      color: var(--muted-foreground, #575752);
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    @media (max-width: 960px) {
+      .hero-masthead-right { align-items: flex-start; }
+      .home-radar-grid { grid-template-columns: 1fr; }
     }
     .track-strip {
       display: grid;
@@ -1750,7 +1793,7 @@
       root.innerHTML = html;
     }
 
-    // ---------- 1. HOME (POCOMIND V4 LAYOUT + DATA-DRIVEN TRACK RADAR) ----------
+    // ---------- 1. HOME (TIGHT 3-ACT EDITORIAL HIERARCHY + DISTILLED 3-CARD TRACK RADAR) ----------
     function renderHome() {
       const filtered = FEED_ITEMS.filter(item => {
         const matchTab = item.tab.includes(state.feedTab);
@@ -1761,83 +1804,155 @@
         const matchAccess = state.accessFilter === 'all' || item.access === state.accessFilter;
         return matchTab && matchChannel && matchAccess;
       });
-      const activeTrack = TRACK_OPPORTUNITIES[state.homeRadarIdx] || TRACK_OPPORTUNITIES[0];
+
+      const homeRadars = [
+        {
+          id: 'trk-carplay-iptv',
+          status: '正在放量',
+          statusCls: 'hot',
+          gap: '安卓端暂空',
+          title: '出海微工具：停车在车机屏幕看 IPTV',
+          twist: '借 CarPlay 开放停车播视频切老品类，不拼大而全',
+          sizeLabel: '月盘子',
+          sizeVal: '$6.0万',
+          winLabel: '跟进胜率',
+          winVal: '32%',
+          winSub: '11/34 赚到',
+          momLabel: '近3月新赚',
+          momVal: '+9家',
+          bars: [2, 1, 11, 19, 4],
+          verdict: 'iOS 渐挤，优先切安卓车机或小语种市场',
+          ctaLabel: '看完整 34 家数据',
+          articleId: 'art-overseas-1'
+        },
+        {
+          id: 'trk-rfq-agent',
+          status: '高客单窗口',
+          statusCls: 'up',
+          gap: '小程序空白',
+          title: '国内 Vibe Coding：外贸非标询盘自动报价',
+          twist: '导入历史 300 条 SKU 底表，3 分钟出双语报价单',
+          sizeLabel: '典型年费',
+          sizeVal: '¥3万/客',
+          winLabel: '跑通胜率',
+          winVal: '42%',
+          winSub: '8/19 盈利',
+          momLabel: '近3月新签',
+          momVal: '+6家',
+          bars: [2, 3, 5, 6, 4],
+          verdict: '非研发 OPC 优选，先免费跑样本再签年付',
+          ctaLabel: '读 ¥18万 真账本',
+          articleId: 'art-pro-case'
+        },
+        {
+          id: 'trk-geo-service',
+          status: '红利初期',
+          statusCls: 'hot',
+          gap: '供给极稀缺',
+          title: 'AI 营销：中小企业 GEO 品牌搜索改造',
+          twist: '单站定义卡 + 量化对比表 + FAQ Schema 抢 AI 推荐位',
+          sizeLabel: '服务客单',
+          sizeVal: '¥2.8万',
+          winLabel: '引用提升',
+          winVal: '60%',
+          winSub: '2周见效',
+          momLabel: '需求热度',
+          momVal: '↑5倍',
+          bars: [2, 4, 7, 10, 13],
+          verdict: '企业普遍有焦虑但供给少，读完免费手册可接首单',
+          ctaLabel: '读免费 GEO 手册',
+          articleId: 'art-free-geo'
+        }
+      ];
 
       return `
-        <!-- TIER 1: Asymmetric Editorial Hero Stage -->
-        <section class="hero-stage">
-          <div class="flex flex-col gap-5">
-            <div class="section-eyebrow">POCOMIND · 破壳计划 · 深圳</div>
-            <h1 class="display-h1">把 AI 变成一人公司的<br/>产品、内容与现金流</h1>
-            <p class="muted" style="font-size:15.5px;line-height:1.72;max-width:520px;margin:0;">
-              面向 AI 时代一人公司（OPC）的实战学习社区。用量化赛道机会数据、真实商业拆解与开箱即用 Skill，帮独立创造者跑通第一笔收入。
+        <!-- ACT 1: Compact Authoritative Editorial Masthead -->
+        <section class="hero-masthead">
+          <div class="hero-masthead-left flex flex-col gap-3">
+            <div class="section-eyebrow">POCOMIND · 破壳计划 · 深圳 OPC 实战社区</div>
+            <h1 class="display-h1" style="font-size:clamp(28px,3.2vw,37px);">把 AI 变成一人公司的产品、内容与现金流</h1>
+            <p class="muted" style="font-size:15px;line-height:1.68;margin:0;max-width:600px;">
+              用量化赛道胜率看清真需求，用真实账本拆解与开箱即用 Skill 跑通第一笔收入。
             </p>
-            <div class="flex flex-wrap items-center gap-5" style="padding-top:4px;">
-              <button onclick="navigate('skills')" class="btn-primary">免费领取实用 Skill →</button>
-              <button onclick="navigate('business')" class="btn-inline-link">企业 AI 落地合作 →</button>
-            </div>
-            <div class="flex flex-wrap items-center gap-3 text-xs whisper" style="padding-top:6px;">
-              <span>量化 OPC 赛道数据</span>
-              <span>·</span>
-              <span>免费入门与策展永久开放</span>
-              <span>·</span>
-              <span>Web 与微信小程序账号互通</span>
-            </div>
           </div>
 
-          <!-- Editorial Focal Spotlight Card -->
-          <div onclick="navigate('article',{articleId:'art-pro-case'})" class="hero-spotlight">
-            <div class="flex items-center justify-between gap-2 text-xs">
-              <span class="section-eyebrow">本期重磅拆解</span>
-              ${badgeHtml('pro', 'Pro 深度复盘')}
+          <div class="hero-masthead-right">
+            <div class="flex flex-wrap items-center gap-3">
+              <button onclick="navigate('skills')" class="btn-primary">免费领取实用 Skill →</button>
+              <button onclick="navigate('business')" class="btn-outline">企业 AI 合作</button>
             </div>
-            <h2 style="font-size:18px;font-weight:700;line-height:1.38;margin:10px 0 6px;letter-spacing:-0.015em;">
-              从非标外贸询盘到自动报价：一个垂直 AI 工具的 14 天 MVP 交付
-            </h2>
-            <p class="text-xs muted clamp-2" style="margin:0;line-height:1.6;">
-              跳过复杂 CRM，用 Vibe Coding 聚焦单一报价闭环签下 6 家工厂年费订阅，附带真实成本账本与配套商业 Skill。
-            </p>
-            <div class="hero-metric-row tabular">
-              <div>
-                <div class="text-xs whisper">MVP 交付周期</div>
-                <div class="hero-metric-val mono">14 天</div>
-              </div>
-              <div>
-                <div class="text-xs whisper">首年签约额</div>
-                <div class="hero-metric-val mono">¥180,000</div>
-              </div>
-            </div>
-            <div class="flex items-center justify-between text-xs">
-              <span class="whisper">Martin · Genesis 智囊团</span>
-              <span class="link-txt">阅读完整拆解 →</span>
+            <div class="text-xs whisper tabular">
+              本周追踪 3 条放量赛道 · 38 份真实拆解 · 免费/Pro 分层开放
             </div>
           </div>
         </section>
 
-        <!-- TIER 2: Data-Driven OPC 赛道机会雷达 (Stringers-Grade Market Data inside Pocomind Layout) -->
+        <!-- ACT 2: Distilled 3-Card OPC 赛道机会雷达 (5 High-Signal Metrics, Zero Copy-Paste Bloat) -->
         <section class="opc-section">
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div class="flex flex-wrap items-baseline gap-3">
-              <h2 class="h2" style="font-size:18px;">OPC 赛道机会雷达</h2>
-              <span class="text-xs whisper hide-sm">量化追踪细分赛道月盘子 · 跟进胜率 · 赚到钱 vs 没赚到 · 每月进场趋势</span>
+              <h2 class="h2" style="font-size:17px;">OPC 赛道机会雷达</h2>
+              <span class="text-xs whisper hide-sm">拒绝幸存者偏差：提炼真实盘子 · 跟进胜率 · 近 3 月动量 · 空白缺口</span>
             </div>
-            <button onclick="navigate('radar')" class="link-txt text-xs shrink-0">查看全部赛道机会数据 →</button>
+            <button onclick="navigate('radar')" class="link-txt text-xs shrink-0">查看完整赛道数据库 (/radar) →</button>
           </div>
 
-          <!-- Quick Track Switcher Pills -->
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex items-center gap-2 scroll-x">
-              ${TRACK_OPPORTUNITIES.map((t, idx) => `
-                <button onclick="state.homeRadarIdx=${idx};render()" class="chip-btn ${state.homeRadarIdx === idx ? 'active' : ''}">
-                  ${t.shortLabel}
-                </button>
-              `).join('')}
-            </div>
-            <span class="text-xs whisper tabular">数据更新 2026-12-14</span>
-          </div>
+          <div class="home-radar-grid">
+            ${homeRadars.map(r => {
+              const maxB = Math.max(...r.bars, 1);
+              return `
+                <article onclick="navigate('radar')" class="home-radar-card">
+                  <div class="flex flex-col gap-3">
+                    <!-- Top Signals: Status + Gap -->
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="ftag ${r.statusCls}">${r.status}</span>
+                      <span class="ftag mut">${r.gap}</span>
+                    </div>
 
-          <!-- Full Data-Driven Track Opportunity Card -->
-          ${renderTrackOpportunityCard(activeTrack)}
+                    <!-- Title + 1-Line Micro-Innovation -->
+                    <div>
+                      <h3 class="hrc-title">${r.title}</h3>
+                      <p class="text-xs muted clamp-2" style="margin:5px 0 0;line-height:1.55;">${r.twist}</p>
+                    </div>
+
+                    <!-- 3-Metric Tinted Band + 5-Bar Mini Sparkline -->
+                    <div class="hrc-metrics tabular">
+                      <div>
+                        <div class="whisper" style="font-size:11px;">${r.sizeLabel}</div>
+                        <div class="hrc-m-val up">${r.sizeVal}</div>
+                      </div>
+                      <div>
+                        <div class="whisper" style="font-size:11px;">${r.winLabel}</div>
+                        <div class="hrc-m-val">${r.winVal}</div>
+                        <div class="whisper" style="font-size:10.5px;">${r.winSub}</div>
+                      </div>
+                      <div class="flex items-end justify-between gap-1">
+                        <div>
+                          <div class="whisper" style="font-size:11px;">${r.momLabel}</div>
+                          <div class="hrc-m-val up" style="font-size:14.5px;">${r.momVal}</div>
+                        </div>
+                        <div class="mini-spark" title="近 5 个月进场趋势">
+                          ${r.bars.map((v, bi) => `<span style="height:${Math.max(Math.round((v / maxB) * 20), 4)}px;background:${bi >= 2 ? '#0d7a53' : '#d1cec5'};"></span>`).join('')}
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 1-Line Candid Verdict -->
+                    <div class="hrc-verdict">
+                      <span class="inline-tag">判断</span>
+                      <span>${r.verdict}</span>
+                    </div>
+                  </div>
+
+                  <!-- Clean Action Footer -->
+                  <div class="divider-t flex items-center justify-between text-xs" style="padding-top:11px;">
+                    <button type="button" onclick="event.stopPropagation();navigate('article',{articleId:'${r.articleId}'})" class="muted" style="font-weight:500;">${r.ctaLabel} →</button>
+                    <span class="link-txt">完整数据 ↗</span>
+                  </div>
+                </article>
+              `;
+            }).join('')}
+          </div>
         </section>
 
         <!-- TIER 3: 68% Borderless Editorial Reading Stream + 32% Sticky Sidebar -->
