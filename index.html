@@ -3,46 +3,56 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pocomind · 破壳计划 — 单站改版交互原型 v3（PRD v1.2 全需求对齐）</title>
+  <title>Pocomind · 破壳计划 — AI 时代一人公司（OPC）破壳实战社区</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     html, body { margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
       font-size: 14px;
-      line-height: 1.55;
-      background-color: var(--background, #f9f9f7);
+      line-height: 1.6;
+      background-color: var(--background, #fafaf7);
       color: var(--foreground, #141413);
       -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
     body.standalone-dark {
-      --background: #101012;
+      --background: #0f0f11;
       --sidebar: #161619;
-      --card: #1b1b1f;
-      --foreground: #f4f4f5;
-      --muted-foreground: #9f9fa8;
-      --border: #2c2c33;
-      --card-border: #25252b;
-      --primary: #f4f4f5;
+      --card: #18181c;
+      --foreground: #f4f4f1;
+      --muted-foreground: #9c9ca6;
+      --subtle-foreground: #6f6f78;
+      --border: #27272e;
+      --card-border: #222229;
+      --primary: #f4f4f1;
       --primary-foreground: #111113;
-      --secondary: #26262d;
+      --secondary: #222229;
       --secondary-foreground: #e4e4e7;
-      --link: #60a5fa;
+      --accent-warm: #f59e0b;
+      --accent-warm-bg: rgba(245, 158, 11, 0.14);
+      --accent-warm-ink: #fbbf24;
+      --dark-card-bg: #1e1e24;
+      --dark-card-fg: #f4f4f1;
+      --dark-card-muted: #a1a1aa;
+      --dark-card-border: #32323d;
+      --link: #fbbf24;
       --success: #4ade80;
       --warning: #fbbf24;
       --error: #f87171;
       --code-foreground: #e4e4e7;
     }
+    ::selection { background: #141413; color: #ffffff; }
     button, input, textarea, select { font-family: inherit; color: inherit; }
     button { background: none; border: none; padding: 0; cursor: pointer; }
-    a { color: var(--link, #1d4ed8); text-decoration: none; }
+    a { color: var(--link, #b45309); text-decoration: none; }
     code, pre, kbd, .mono {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     }
     .tabular { font-variant-numeric: tabular-nums; }
 
     /* Layout Helpers */
-    .container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
     .flex { display: flex; }
     .flex-col { flex-direction: column; }
     .flex-wrap { flex-wrap: wrap; }
@@ -58,6 +68,7 @@
     .gap-4 { gap: 16px; }
     .gap-5 { gap: 20px; }
     .gap-6 { gap: 24px; }
+    .gap-8 { gap: 32px; }
     .shrink-0 { flex-shrink: 0; }
     .min-w-0 { min-width: 0; }
     .flex-1 { flex: 1; }
@@ -73,157 +84,262 @@
     .scroll-x { overflow-x: auto; -ms-overflow-style: none; scrollbar-width: none; }
     .scroll-x::-webkit-scrollbar { display: none; }
 
-    /* Top PRD Inspection Bar */
-    .proto-bar {
-      background: var(--sidebar, #f1f1ec);
-      border-bottom: 1px solid var(--border, #e5e5df);
-      font-size: 12px;
-      padding: 7px 0;
-    }
-    .proto-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
-    .pill-muted {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 3px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;
-      background: var(--secondary, #e8e8e2); color: var(--secondary-foreground, #2c2c2a);
-    }
-    .btn-ghost-sm {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 4px 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
-      border: 1px solid var(--border, #dcdcd6); background: var(--card, #ffffff);
-      color: var(--foreground, #141413); transition: background 0.15s, border-color 0.15s;
-    }
-    .btn-ghost-sm:hover { background: var(--secondary, #eeeeea); border-color: var(--muted-foreground, #a5a59e); }
-    .dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
-    .dot-warn { background: var(--warning, #d97706); }
-    .dot-ok { background: var(--success, #16a34a); }
-    .dot-err { background: var(--error, #dc2626); }
-
-    /* Header */
+    /* Clean Brand Sticky Header (First pixel = real product, no debug bar) */
     .site-header {
       position: sticky; top: 0; z-index: 30;
-      background: color-mix(in srgb, var(--background, #f9f9f7) 92%, transparent);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border, #e6e6e0);
+      background: color-mix(in srgb, var(--background, #fafaf7) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border, #e7e5df);
     }
-    .header-row { height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .header-row { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
     .brand-btn { display: flex; align-items: center; gap: 10px; text-align: left; }
-    .brand-name { font-weight: 650; font-size: 15px; letter-spacing: -0.025em; }
-    .brand-sub { font-size: 12px; color: var(--muted-foreground, #6b6b66); font-weight: 400; }
-    .desktop-nav { display: flex; align-items: center; gap: 2px; }
+    .brand-name { font-weight: 700; font-size: 16px; letter-spacing: -0.03em; color: var(--foreground, #141413); }
+    .brand-sub { font-size: 12px; color: var(--subtle-foreground, #8a8a82); font-weight: 400; margin-left: 6px; }
+    .desktop-nav { display: flex; align-items: center; gap: 6px; }
     .nav-btn {
-      padding: 6px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
-      color: var(--muted-foreground, #64645f); transition: all 0.15s;
+      padding: 6px 12px; border-radius: 7px; font-size: 14px; font-weight: 500;
+      color: var(--muted-foreground, #5f5f5a); transition: color 0.15s, background 0.15s;
     }
-    .nav-btn:hover { color: var(--foreground, #141413); background: var(--secondary, #ecece7); }
-    .nav-btn.active { color: var(--foreground, #141413); background: var(--secondary, #e9e9e3); font-weight: 600; }
+    .nav-btn:hover { color: var(--foreground, #141413); }
+    .nav-btn.active { color: var(--foreground, #141413); font-weight: 650; }
 
-    /* Buttons */
+    /* Buttons — Strict Primary vs Quiet Hierarchy */
     .btn-primary {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 15px; border-radius: 9px; font-size: 12.5px; font-weight: 600;
+      padding: 10px 18px; border-radius: 9px; font-size: 13.5px; font-weight: 600;
       background: var(--primary, #141413); color: var(--primary-foreground, #ffffff);
-      transition: opacity 0.15s, transform 0.1s;
+      transition: opacity 0.15s, transform 0.12s;
     }
     .btn-primary:hover { opacity: 0.88; }
     .btn-primary:active { transform: translateY(0.5px); }
+    .btn-primary-sm {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 14px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+      background: var(--primary, #141413); color: var(--primary-foreground, #ffffff);
+      transition: opacity 0.15s;
+    }
+    .btn-primary-sm:hover { opacity: 0.88; }
     .btn-outline {
       display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 500;
-      background: var(--card, #ffffff); color: var(--foreground, #141413);
-      border: 1px solid var(--border, #dcdcd6); transition: background 0.15s, border-color 0.15s;
+      padding: 9px 15px; border-radius: 9px; font-size: 13px; font-weight: 500;
+      background: transparent; color: var(--foreground, #141413);
+      border: 1px solid var(--border, #dcdad3); transition: background 0.15s, border-color 0.15s;
     }
-    .btn-outline:hover { background: var(--secondary, #f0f0ec); border-color: var(--muted-foreground, #b2b2aa); }
+    .btn-outline:hover { background: var(--secondary, #f0efe9); border-color: var(--muted-foreground, #a5a49c); }
+    .btn-ghost-sm {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 7px; font-size: 12px; font-weight: 500;
+      color: var(--muted-foreground, #5f5f5a); transition: background 0.15s, color 0.15s;
+    }
+    .btn-ghost-sm:hover { background: var(--secondary, #f0efe9); color: var(--foreground, #141413); }
+    .btn-inline-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 13.5px; font-weight: 500; color: var(--foreground, #141413);
+      padding: 6px 2px; border-bottom: 1px solid var(--border, #d6d4cc);
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .btn-inline-link:hover { border-color: var(--foreground, #141413); }
+    .search-trigger {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 11px; border-radius: 8px; font-size: 12.5px;
+      background: var(--sidebar, #f2f1ec); color: var(--muted-foreground, #6c6c66);
+      border: 1px solid transparent; transition: border-color 0.15s, background 0.15s;
+    }
+    .search-trigger:hover { border-color: var(--border, #dcdad3); color: var(--foreground, #141413); }
     .kbd {
-      padding: 1px 6px; border-radius: 4px; font-size: 11px;
-      background: var(--secondary, #ecece7); color: var(--secondary-foreground, #444440);
+      padding: 1px 5px; border-radius: 4px; font-size: 11px;
+      background: var(--card, #ffffff); color: var(--subtle-foreground, #8a8a82);
+      border: 1px solid var(--border, #e2e0d8);
     }
 
-    /* Typography & Surfaces */
-    .main-wrap { padding: 28px 0 48px; }
-    .h1 { font-size: 24px; font-weight: 650; letter-spacing: -0.025em; margin: 0; line-height: 1.28; }
-    .h2 { font-size: 16px; font-weight: 600; letter-spacing: -0.015em; margin: 0; line-height: 1.4; }
-    .h3 { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; margin: 0; line-height: 1.45; }
-    .muted { color: var(--muted-foreground, #656560); }
+    /* Editorial Typography Scale (Strong Primary / Secondary / Tertiary Contrast) */
+    .main-wrap { padding: 0 0 64px; }
+    .display-h1 {
+      font-size: clamp(28px, 3.4vw, 40px);
+      font-weight: 720;
+      letter-spacing: -0.032em;
+      line-height: 1.18;
+      margin: 0;
+      color: var(--foreground, #111110);
+    }
+    .page-h1 {
+      font-size: clamp(24px, 2.6vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.028em;
+      line-height: 1.24;
+      margin: 0;
+    }
+    .section-eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-warm-ink, #b45309);
+    }
+    .section-title {
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      margin: 0;
+      color: var(--foreground, #141413);
+    }
+    .h2 { font-size: 18px; font-weight: 650; letter-spacing: -0.02em; margin: 0; line-height: 1.35; }
+    .h3 { font-size: 15.5px; font-weight: 650; letter-spacing: -0.012em; margin: 0; line-height: 1.4; }
+    .muted { color: var(--muted-foreground, #575752); }
+    .whisper { color: var(--subtle-foreground, #8a8a82); }
     .text-xs { font-size: 12px; }
-    .text-sm { font-size: 13.5px; }
-    .link-txt { color: var(--link, #1d4ed8); font-weight: 500; }
+    .text-sm { font-size: 14px; }
+    .link-txt { color: var(--accent-warm-ink, #b45309); font-weight: 500; }
     .link-txt:hover { text-decoration: underline; }
 
-    .card {
+    /* Tier 1: Asymmetric Hero Stage */
+    .hero-stage {
+      padding: 44px 0 38px;
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 4.6fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-spotlight {
       background: var(--card, #ffffff);
-      border: 1px solid var(--border, #e6e6e0);
-      border-radius: 13px;
-      padding: 20px;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.02);
+      border: 1px solid var(--border, #e5e3dc);
+      border-radius: 16px;
+      padding: 24px 26px;
+      box-shadow: 0 10px 30px rgba(20, 20, 19, 0.045);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
     }
-    .card-hover { transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; cursor: pointer; }
-    .card-hover:hover {
-      border-color: var(--muted-foreground, #a3a39b);
-      box-shadow: 0 4px 14px rgba(0,0,0,0.045);
+    .hero-spotlight::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0; width: 3.5px;
+      background: var(--accent-warm, #c2410c);
     }
-    .sub-box {
-      background: var(--sidebar, #f4f4ef);
-      border: 1px solid var(--card-border, #eaeae4);
-      border-radius: 10px;
-      padding: 12px 14px;
+    .hero-spotlight:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(20, 20, 19, 0.075);
+      border-color: var(--muted-foreground, #b8b6ad);
     }
-    .alert-banner {
-      padding: 11px 16px; border-radius: 10px; font-size: 12.5px;
-      background: var(--sidebar, #f4f4ef);
-      border: 1px solid var(--warning, #d97706);
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
-      margin-bottom: 18px;
+    .hero-metric-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 14px 0;
+      margin: 14px 0 12px;
+      border-top: 1px solid var(--card-border, #eeece6);
+      border-bottom: 1px solid var(--card-border, #eeece6);
     }
-    .divider-b { border-bottom: 1px solid var(--border, #e6e6e0); }
-    .divider-t { border-top: 1px solid var(--card-border, #eaeae4); }
-
-    /* Badges */
-    .badge-pro {
-      display: inline-flex; align-items: center; gap: 4px;
-      padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;
-      background: var(--primary, #141413); color: var(--primary-foreground, #ffffff);
-      white-space: nowrap;
-    }
-    .badge-free {
-      display: inline-flex; align-items: center;
-      padding: 2px 8px; border-radius: 6px; font-size: 12px; font-weight: 500;
-      background: var(--secondary, #ecece7); color: var(--secondary-foreground, #333330);
-      white-space: nowrap;
-    }
-    .badge-tag {
-      display: inline-flex; align-items: center;
-      padding: 2px 8px; border-radius: 6px; font-size: 12px;
-      background: var(--sidebar, #f3f3ee); border: 1px solid var(--card-border, #e6e6e0);
-      color: var(--muted-foreground, #5f5f5a); white-space: nowrap;
+    .hero-metric-val {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--foreground, #141413);
+      line-height: 1.2;
     }
 
-    /* Grids */
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-    .layout-main { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 26px; align-items: start; }
+    /* Tier 2: Hairline 3-Column Opportunity Strip (NO heavy boxes!) */
+    .radar-strip {
+      border-top: 1px solid var(--border, #e5e3dc);
+      border-bottom: 1px solid var(--border, #e5e3dc);
+      margin-bottom: 42px;
+    }
+    .radar-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .radar-cell {
+      padding: 22px 24px 22px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .radar-cell + .radar-cell {
+      padding-left: 24px;
+      border-left: 1px solid var(--border, #e5e3dc);
+    }
+    .radar-cell:last-child { padding-right: 0; }
+    .radar-cell:hover .radar-title { color: var(--accent-warm-ink, #b45309); }
+    .radar-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      line-height: 1.42;
+      color: var(--foreground, #141413);
+      transition: color 0.15s;
+    }
 
-    /* Tabs & Pills */
+    /* Tier 3: Main Asymmetric 68 / 32 Reading Stream + Sticky Sidebar */
+    .layout-main {
+      display: grid;
+      grid-template-columns: minmax(0, 8.2fr) minmax(0, 3.8fr);
+      gap: 48px;
+      align-items: start;
+    }
+    .sticky-sidebar {
+      position: sticky;
+      top: 84px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    /* Underlined Editorial Tab Bar (Clean, No Bulky Button Boxes) */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border, #e5e3dc);
+    }
+    .tab-list { display: flex; align-items: center; gap: 22px; }
     .tab-btn {
-      padding: 6px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 500;
-      color: var(--muted-foreground, #656560); white-space: nowrap; transition: all 0.15s;
+      position: relative;
+      padding: 10px 0 12px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--subtle-foreground, #8a8a82);
+      white-space: nowrap;
+      transition: color 0.15s;
     }
     .tab-btn:hover { color: var(--foreground, #141413); }
-    .tab-btn.active { background: var(--secondary, #eaeae4); color: var(--foreground, #141413); font-weight: 600; }
+    .tab-btn.active {
+      color: var(--foreground, #141413);
+      font-weight: 650;
+    }
+    .tab-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -1px; height: 2px;
+      background: var(--foreground, #141413);
+    }
+
     .seg-wrap {
       display: inline-flex; gap: 2px; padding: 3px; border-radius: 8px;
-      background: var(--sidebar, #f1f1ec); border: 1px solid var(--border, #e4e4de);
+      background: var(--sidebar, #f1f0eb);
       font-size: 12px;
+      margin-bottom: 6px;
     }
     .seg-btn {
       padding: 4px 10px; border-radius: 6px; color: var(--muted-foreground, #656560);
       transition: all 0.15s; white-space: nowrap;
     }
-    .seg-btn.active { background: var(--card, #ffffff); color: var(--foreground, #141413); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06); }
+    .seg-btn.active {
+      background: var(--card, #ffffff); color: var(--foreground, #141413);
+      font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .chip-row { display: flex; align-items: center; gap: 8px; padding: 14px 0 6px; }
     .chip-btn {
       padding: 5px 12px; border-radius: 999px; font-size: 12px; white-space: nowrap;
-      border: 1px solid var(--border, #e2e2dc); background: var(--card, #ffffff);
-      color: var(--muted-foreground, #5f5f5a); transition: all 0.15s;
+      color: var(--muted-foreground, #656560);
+      background: transparent;
+      border: 1px solid var(--border, #e5e3dc);
+      transition: all 0.15s;
     }
     .chip-btn:hover { color: var(--foreground, #141413); border-color: var(--muted-foreground, #a3a39b); }
     .chip-btn.active {
@@ -231,101 +347,292 @@
       border-color: transparent; font-weight: 500;
     }
 
+    /* Borderless Editorial Feed Rows (Zero Box-Fatigue!) */
+    .feed-stream { display: flex; flex-direction: column; }
+    .feed-row {
+      padding: 24px 14px;
+      margin: 0 -14px;
+      border-bottom: 1px solid var(--card-border, #eae8e1);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .feed-row:hover {
+      background: var(--sidebar, #f3f2ed);
+    }
+    .feed-row:hover .feed-title {
+      color: var(--accent-warm-ink, #b45309);
+    }
+    .feed-title {
+      font-size: 18.5px;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.38;
+      margin: 0;
+      color: var(--foreground, #111110);
+      transition: color 0.15s;
+    }
+    .feed-summary {
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--muted-foreground, #575752);
+      margin: 0;
+    }
+
+    /* Refined Badges (Pro stands out with warm amber; Free stays quiet!) */
+    .badge-pro {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 600;
+      background: var(--accent-warm-bg, #fef3c7);
+      color: var(--accent-warm-ink, #92400e);
+      white-space: nowrap;
+    }
+    .badge-free {
+      display: inline-flex; align-items: center;
+      font-size: 12px; font-weight: 500;
+      color: var(--subtle-foreground, #8a8a82);
+      white-space: nowrap;
+    }
+    .badge-pill-soft {
+      display: inline-flex; align-items: center;
+      padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 500;
+      background: var(--secondary, #eeede7); color: var(--secondary-foreground, #3f3f3c);
+      white-space: nowrap;
+    }
+
+    /* THE ONE High-Contrast Conversion Card in Sidebar */
+    .pro-anchor-card {
+      background: var(--dark-card-bg, #161614);
+      color: var(--dark-card-fg, #fafaf7);
+      border: 1px solid var(--dark-card-border, #282825);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+    .pro-anchor-card .muted-on-dark { color: var(--dark-card-muted, #a8a8a0); }
+    .btn-on-dark {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 14px; border-radius: 9px; font-size: 13px; font-weight: 650;
+      background: #fafaf7; color: #141413;
+      transition: opacity 0.15s;
+    }
+    .btn-on-dark:hover { opacity: 0.9; }
+    .btn-ghost-on-dark {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 12px; border-radius: 9px; font-size: 12.5px; font-weight: 500;
+      border: 1px solid rgba(255, 255, 255, 0.18); color: #e7e5df;
+      transition: background 0.15s;
+    }
+    .btn-ghost-on-dark:hover { background: rgba(255, 255, 255, 0.08); }
+
+    /* Subordinate Quiet Sidebar Sections (NO competing white card boxes!) */
+    .side-section {
+      padding-top: 20px;
+      border-top: 1px solid var(--border, #e5e3dc);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .side-list-item {
+      padding: 10px 8px;
+      margin: 0 -8px;
+      border-radius: 8px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .side-list-item:hover { background: var(--sidebar, #f2f1ec); }
+    .side-quiet-box {
+      background: var(--sidebar, #f2f1ec);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .avatar-dot {
+      width: 28px; height: 28px; border-radius: 999px;
+      background: var(--secondary, #e7e5de); color: var(--foreground, #141413);
+      font-size: 11px; font-weight: 650;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* Clean Surfaces for Sub-pages */
+    .card {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #e7e5df);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .card-hover { transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; cursor: pointer; }
+    .card-hover:hover {
+      border-color: var(--muted-foreground, #b4b2aa);
+      box-shadow: 0 8px 24px rgba(20, 20, 19, 0.05);
+      transform: translateY(-1px);
+    }
+    .sub-box {
+      background: var(--sidebar, #f3f2ed);
+      border-radius: 11px;
+      padding: 14px 16px;
+    }
+    .alert-banner {
+      margin-top: 20px;
+      padding: 12px 16px; border-radius: 10px; font-size: 13px;
+      background: var(--accent-warm-bg, #fef3c7);
+      border: 1px solid rgba(180, 83, 9, 0.3);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .divider-b { border-bottom: 1px solid var(--border, #e7e5df); }
+    .divider-t { border-top: 1px solid var(--card-border, #eeece6); }
+
+    /* Grids */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+
+    /* Article Reading Canvas */
+    .article-canvas {
+      background: var(--card, #ffffff);
+      border: 1px solid var(--border, #e7e5df);
+      border-radius: 16px;
+      padding: 36px 40px;
+    }
+    .article-prose {
+      font-size: 15.5px;
+      line-height: 1.85;
+      color: var(--muted-foreground, #3f3f3b);
+    }
+    .article-prose h2 {
+      font-size: 19px;
+      font-weight: 680;
+      letter-spacing: -0.02em;
+      color: var(--foreground, #111110);
+      margin: 28px 0 10px;
+    }
+
     /* Tables, Inputs & Code */
     .input-field {
-      width: 100%; padding: 9px 12px; border-radius: 8px; font-size: 13px;
-      background: var(--background, #f9f9f7); border: 1px solid var(--border, #dcdcd6);
+      width: 100%; padding: 10px 13px; border-radius: 9px; font-size: 13.5px;
+      background: var(--background, #fafaf7); border: 1px solid var(--border, #dcdad3);
       outline: none; transition: border-color 0.15s;
     }
     .input-field:focus { border-color: var(--foreground, #141413); }
-    .data-table { width: 100%; border-collapse: collapse; font-size: 12px; border: 1px solid var(--border, #e5e5e0); border-radius: 8px; overflow: hidden; }
-    .data-table th, .data-table td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--card-border, #ecece6); }
-    .data-table th { background: var(--sidebar, #f3f3ef); font-weight: 600; color: var(--foreground, #141413); }
-    .data-table td { color: var(--muted-foreground, #5c5c57); }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .data-table th, .data-table td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--card-border, #eae8e1); }
+    .data-table th { font-size: 12px; font-weight: 600; color: var(--subtle-foreground, #8a8a82); background: var(--sidebar, #f4f3ee); }
+    .data-table td { color: var(--muted-foreground, #4a4a45); }
     .code-box {
-      padding: 14px 16px; border-radius: 10px; font-size: 12px; line-height: 1.65;
-      background: var(--sidebar, #f3f3ef); border: 1px solid var(--card-border, #e5e5df);
+      padding: 16px 18px; border-radius: 10px; font-size: 12.5px; line-height: 1.65;
+      background: var(--sidebar, #f3f2ed); border: 1px solid var(--card-border, #e5e3dc);
       color: var(--code-foreground, #222220); overflow-x: auto; white-space: pre-wrap; margin: 0;
     }
     .paywall-blur-wrap { position: relative; padding-top: 8px; }
     .paywall-fade {
       position: absolute; inset: 0; pointer-events: none;
-      background: linear-gradient(to bottom, transparent 0%, var(--card, #ffffff) 86%);
+      background: linear-gradient(to bottom, transparent 0%, var(--card, #ffffff) 88%);
     }
+
+    /* Floating Prototype Inspector Dock (Unobtrusive bottom-left pill) */
+    .proto-dock {
+      position: fixed; left: 20px; bottom: 20px; z-index: 40;
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 6px 10px; border-radius: 999px;
+      background: rgba(20, 20, 19, 0.92); color: #f4f4f1;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+      font-size: 11.5px;
+      max-width: calc(100vw - 40px);
+    }
+    .dock-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1); color: #f4f4f1;
+      font-size: 11.5px; font-weight: 500; transition: background 0.15s;
+    }
+    .dock-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .dock-url {
+      color: #a1a1aa; padding: 0 6px; max-width: 210px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 999px; display: inline-block; }
+    .dot-warn { background: #fbbf24; }
+    .dot-ok { background: #4ade80; }
+    .dot-err { background: #f87171; }
 
     /* Modals & Toast */
     .modal-backdrop {
       position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,0.52);
-      backdrop-filter: blur(2px);
+      backdrop-filter: blur(3px);
       display: flex; align-items: center; justify-content: center; padding: 16px;
     }
-    .modal-backdrop.top-aligned { align-items: flex-start; padding-top: 64px; }
+    .modal-backdrop.top-aligned { align-items: flex-start; padding-top: 68px; }
     .modal-box {
       width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
-      background: var(--card, #ffffff); border: 1px solid var(--border, #dcdcd6);
-      border-radius: 14px; box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+      background: var(--card, #ffffff); border: 1px solid var(--border, #dcdad3);
+      border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,0.24);
     }
     .toast {
       position: fixed; right: 20px; bottom: 20px; z-index: 60;
-      padding: 10px 16px; border-radius: 9px; font-size: 12.5px; font-weight: 500;
-      background: var(--primary, #141413); color: var(--primary-foreground, #ffffff);
-      box-shadow: 0 8px 24px rgba(0,0,0,0.22);
+      padding: 11px 16px; border-radius: 10px; font-size: 12.5px; font-weight: 500;
+      background: #141413; color: #ffffff;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.25);
     }
 
     /* Footer */
     .site-footer {
-      border-top: 1px solid var(--border, #e6e6e0);
-      background: var(--sidebar, #f1f1ec);
-      margin-top: 56px; padding: 34px 0 28px; font-size: 12px;
+      border-top: 1px solid var(--border, #e5e3dc);
+      background: var(--sidebar, #f3f2ed);
+      margin-top: 64px; padding: 42px 0 88px; font-size: 12.5px;
       color: var(--muted-foreground, #656560);
     }
-    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 24px; }
+    .footer-grid { display: grid; grid-template-columns: 2.2fr 1fr 1fr 1fr; gap: 28px; }
 
     /* Responsive */
     .mobile-only { display: none; }
     .mobile-drawer {
-      border-top: 1px solid var(--border, #e5e5e0);
+      border-top: 1px solid var(--border, #e5e3dc);
       background: var(--card, #ffffff);
-      padding: 10px 16px; display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 12px 20px; display: flex; flex-wrap: wrap; gap: 8px;
     }
-    @media (max-width: 920px) {
-      .layout-main { grid-template-columns: 1fr; }
-      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 960px) {
+      .hero-stage { grid-template-columns: 1fr; gap: 24px; padding: 28px 0 28px; }
+      .radar-grid { grid-template-columns: 1fr; }
+      .radar-cell { padding: 16px 0; }
+      .radar-cell + .radar-cell { padding-left: 0; border-left: none; border-top: 1px solid var(--border, #e5e3dc); }
+      .layout-main { grid-template-columns: 1fr; gap: 36px; }
+      .sticky-sidebar { position: static; }
       .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .footer-grid { grid-template-columns: 1fr 1fr; }
+      .article-canvas { padding: 24px 20px; }
     }
     @media (max-width: 720px) {
       .desktop-nav, .hide-sm { display: none !important; }
       .mobile-only { display: inline-flex; }
       .grid-2, .grid-4, .footer-grid { grid-template-columns: 1fr; }
-      .h1 { font-size: 20px; }
+      .container { padding: 0 16px; }
+      .feed-title { font-size: 16.5px; }
+      .proto-dock { left: 12px; bottom: 12px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- PRD v1.2 Inspection & State Simulator Bar -->
-  <div class="proto-bar">
-    <div class="container proto-inner">
-      <div class="flex items-center gap-2 min-w-0">
-        <span class="pill-muted shrink-0">PRD v1.2 全对齐原型</span>
-        <span class="mono muted truncate" id="url-preview">https://pocomind.com/</span>
-      </div>
-      <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="toggleStandaloneTheme()" class="btn-ghost-sm hide-sm" id="theme-btn">深色模式</button>
-        <button onclick="openLlmsModal()" class="btn-ghost-sm mono hide-sm">llms.txt</button>
-        <button onclick="cycleMemberState()" class="btn-ghost-sm" title="按 PRD §5.2 循环切换会员状态机">
-          <span id="role-dot" class="dot dot-warn"></span>
-          <span id="role-label">访客态（点此切 Pro / 已到期）</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Main Sticky Header (PRD §3.1: 5 Single-Domain Top Nav + Cmd+K + Login/Pro) -->
+  <!-- Clean Sticky Brand Header (PRD §3.1: 5 Single-Domain Top Nav) -->
   <header class="site-header">
     <div class="container header-row">
-      <div class="flex items-center gap-6 min-w-0">
+      <div class="flex items-center gap-8 min-w-0">
         <button onclick="navigate('home')" class="brand-btn shrink-0">
           <svg width="26" height="26" viewBox="0 0 28 28" fill="none" aria-hidden="true">
             <rect x="1.5" y="1.5" width="25" height="25" rx="7" stroke="currentColor" stroke-width="2"/>
@@ -334,7 +641,7 @@
           </svg>
           <div>
             <span class="brand-name">Pocomind</span>
-            <span class="brand-sub hide-sm" style="margin-left:6px;">破壳计划</span>
+            <span class="brand-sub hide-sm">破壳计划</span>
           </div>
         </button>
 
@@ -348,26 +655,26 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <button onclick="openSearch()" class="btn-outline" style="padding:6px 10px;">
+        <button onclick="openSearch()" class="search-trigger" aria-label="站内检索">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-          <span class="muted hide-sm">搜案例、打法、Skill…</span>
+          <span class="hide-sm">搜索…</span>
           <kbd class="kbd hide-sm">⌘K</kbd>
         </button>
-        <button onclick="openLoginModal()" class="btn-outline hide-sm" style="padding:6px 11px;" id="header-auth-btn">登录 / 绑定手机</button>
-        <button onclick="navigate('pro')" class="btn-primary" style="padding:7px 13px;">Pro 会员</button>
-        <button onclick="toggleMobileNav()" class="btn-outline mobile-only" style="padding:6px 9px;" aria-label="菜单">☰</button>
+        <button onclick="openLoginModal()" class="btn-ghost-sm hide-sm" id="header-auth-btn">登录</button>
+        <button onclick="navigate('pro')" class="btn-primary-sm">Pro 会员</button>
+        <button onclick="toggleMobileNav()" class="btn-outline mobile-only" style="padding:6px 10px;" aria-label="菜单">☰</button>
       </div>
     </div>
 
     <div id="mobile-nav" class="mobile-drawer hidden">
-      <button onclick="navigate('home');toggleMobileNav()" class="pill-muted">首页</button>
-      <button onclick="navigate('learn');toggleMobileNav()" class="pill-muted">学习</button>
-      <button onclick="navigate('skills');toggleMobileNav()" class="pill-muted">Skill 与工具</button>
-      <button onclick="navigate('events');toggleMobileNav()" class="pill-muted">活动</button>
-      <button onclick="navigate('business');toggleMobileNav()" class="pill-muted">企业合作</button>
-      <button onclick="navigate('genesis');toggleMobileNav()" class="pill-muted">Genesis 智囊团</button>
-      <button onclick="navigate('mcp');toggleMobileNav()" class="pill-muted">AI 接入 (/mcp)</button>
-      <button onclick="openLoginModal();toggleMobileNav()" class="pill-muted">登录 / 绑定手机</button>
+      <button onclick="navigate('home');toggleMobileNav()" class="badge-pill-soft">首页</button>
+      <button onclick="navigate('learn');toggleMobileNav()" class="badge-pill-soft">学习</button>
+      <button onclick="navigate('skills');toggleMobileNav()" class="badge-pill-soft">Skill 与工具</button>
+      <button onclick="navigate('events');toggleMobileNav()" class="badge-pill-soft">活动</button>
+      <button onclick="navigate('business');toggleMobileNav()" class="badge-pill-soft">企业合作</button>
+      <button onclick="navigate('genesis');toggleMobileNav()" class="badge-pill-soft">Genesis 智囊团</button>
+      <button onclick="navigate('mcp');toggleMobileNav()" class="badge-pill-soft">AI 接入 (/mcp)</button>
+      <button onclick="openLoginModal();toggleMobileNav()" class="badge-pill-soft">登录 / 绑定手机</button>
     </div>
   </header>
 
@@ -376,14 +683,14 @@
 
   <!-- Footer (PRD §3.1 + §5.4 Domestic Compliance + Agent Index) -->
   <footer class="site-footer">
-    <div class="container flex flex-col gap-5">
-      <div class="card flex flex-wrap items-center justify-between gap-3" style="padding:13px 16px;">
-        <div>
+    <div class="container flex flex-col gap-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 divider-b" style="padding-bottom:20px;">
+        <div class="text-xs">
           <strong style="color:var(--foreground,#141413);">给 AI Agent 与开发者：</strong>
-          全站文章提供纯净 <code class="mono">.md</code> 接口（经 Route Handler 鉴权，不走静态旁路）；支持
-          <code class="mono" style="padding:2px 6px;border-radius:4px;background:var(--secondary,#ecece7);">npx skills add pocomind/opc-skills</code>
+          全站文章提供动态鉴权 <code class="mono">.md</code> 接口，开源基础 Skill 支持
+          <code class="mono" style="padding:2px 6px;border-radius:4px;background:var(--card,#ffffff);border:1px solid var(--border,#e5e3dc);">npx skills add pocomind/opc-skills</code>
         </div>
-        <div class="flex items-center gap-3 shrink-0">
+        <div class="flex items-center gap-4 shrink-0">
           <button onclick="navigate('mcp')" class="link-txt text-xs">开发者接入 (/mcp)</button>
           <button onclick="openLlmsModal()" class="link-txt text-xs mono">llms.txt</button>
         </div>
@@ -391,53 +698,64 @@
 
       <div class="footer-grid">
         <div class="flex flex-col gap-2">
-          <div style="font-weight:650;font-size:14px;color:var(--foreground,#141413);">Pocomind · 破壳计划</div>
-          <div style="line-height:1.6;">面向 AI 时代一人公司（OPC）的 AI 学习与商业实战社区，立足深圳，同时向企业输出 AI 应用开发、工作流自动化、培训与 GEO 品牌搜索服务。</div>
-          <div class="flex flex-wrap gap-3" style="padding-top:2px;">
+          <div style="font-weight:700;font-size:15px;color:var(--foreground,#141413);">Pocomind · 破壳计划</div>
+          <div style="line-height:1.68;max-width:340px;">面向 AI 时代一人公司（OPC）的 AI 学习与商业实战社区，立足深圳，同时向企业输出 AI 应用开发、工作流自动化、培训与 GEO 品牌搜索服务。</div>
+          <div class="flex flex-wrap gap-3 whisper" style="padding-top:4px;">
             <span>小红书：Pocomind AI</span>
             <span>公众号：破壳实验AI</span>
             <span>hello@pocomind.com</span>
           </div>
         </div>
         <div class="flex flex-col gap-2">
-          <div style="font-weight:600;color:var(--foreground,#141413);">单站全子目录</div>
-          <button onclick="navigate('home')" class="muted" style="text-align:left;">/ 首页精选信息流</button>
-          <button onclick="navigate('learn')" class="muted" style="text-align:left;">/learn OPC 四大垂直赛道</button>
-          <button onclick="navigate('skills')" class="muted" style="text-align:left;">/skills 自研 Skill 库</button>
-          <button onclick="navigate('pro')" class="muted" style="text-align:left;">/pro Pro 会员专享库</button>
+          <div style="font-weight:650;color:var(--foreground,#141413);margin-bottom:2px;">内容与工具</div>
+          <button onclick="navigate('home')" class="muted" style="text-align:left;">首页精选</button>
+          <button onclick="navigate('learn')" class="muted" style="text-align:left;">四大 OPC 赛道 (/learn)</button>
+          <button onclick="navigate('skills')" class="muted" style="text-align:left;">自研 Skill 库 (/skills)</button>
+          <button onclick="navigate('pro')" class="muted" style="text-align:left;">Pro 会员权益 (/pro)</button>
         </div>
         <div class="flex flex-col gap-2">
-          <div style="font-weight:600;color:var(--foreground,#141413);">社区与合作</div>
-          <button onclick="navigate('events')" class="muted" style="text-align:left;">/events 共学与茶话会</button>
-          <button onclick="navigate('genesis')" class="muted" style="text-align:left;">/genesis 智囊团展廊</button>
-          <button onclick="navigate('business')" class="muted" style="text-align:left;">/business 企业合作</button>
-          <button onclick="navigate('about')" class="muted" style="text-align:left;">/about 关于我们</button>
+          <div style="font-weight:650;color:var(--foreground,#141413);margin-bottom:2px;">社区与合作</div>
+          <button onclick="navigate('events')" class="muted" style="text-align:left;">共学与茶话会 (/events)</button>
+          <button onclick="navigate('genesis')" class="muted" style="text-align:left;">Genesis 智囊团 (/genesis)</button>
+          <button onclick="navigate('business')" class="muted" style="text-align:left;">企业 AI 落地 (/business)</button>
+          <button onclick="navigate('about')" class="muted" style="text-align:left;">关于我们 (/about)</button>
         </div>
         <div class="flex flex-col gap-2">
-          <div style="font-weight:600;color:var(--foreground,#141413);">合规与旧站 301 验证</div>
-          <button onclick="navigate('privacy')" class="muted" style="text-align:left;">/privacy 隐私政策</button>
-          <button onclick="navigate('terms')" class="muted" style="text-align:left;">/terms 用户协议与数字商品条款</button>
+          <div style="font-weight:650;color:var(--foreground,#141413);margin-bottom:2px;">合规与 301 验证</div>
+          <button onclick="navigate('privacy')" class="muted" style="text-align:left;">隐私政策 (/privacy)</button>
+          <button onclick="navigate('terms')" class="muted" style="text-align:left;">用户协议与数字条款 (/terms)</button>
           <button onclick="simulate301('/services','business')" class="muted" style="text-align:left;">测 301：/services → /business</button>
           <button onclick="simulate301('/community','home')" class="muted" style="text-align:left;">测 301：/community → /</button>
         </div>
       </div>
 
-      <div class="divider-t flex flex-wrap items-center justify-between gap-2" style="padding-top:16px;">
+      <div class="divider-t flex flex-wrap items-center justify-between gap-2 whisper" style="padding-top:18px;">
         <span>© 2026 Pocomind 破壳计划 · 单站全子目录架构（Web + 微信小程序共用 2核 4G 后端）</span>
         <span>粤ICP备2026XXXXXX号 · 粤公网安备（上线主体备案占位）</span>
       </div>
     </div>
   </footer>
 
+  <!-- Unobtrusive Floating PRD Prototype Dock (Bottom-Left) -->
+  <div class="proto-dock" id="proto-dock">
+    <button onclick="cycleMemberState()" class="dock-btn" title="循环切换 PRD §5.2 会员三态">
+      <span id="role-dot" class="dot dot-warn"></span>
+      <span id="role-label">访客态</span>
+    </button>
+    <button onclick="toggleStandaloneTheme()" class="dock-btn" id="theme-btn">深色</button>
+    <button onclick="openLlmsModal()" class="dock-btn mono hide-sm">llms.txt</button>
+    <span class="mono dock-url hide-sm" id="url-preview">pocomind.com/</span>
+  </div>
+
   <!-- Modals -->
   <div id="search-modal" class="modal-backdrop top-aligned hidden" onclick="if(event.target===this) closeModal('search-modal')">
     <div class="modal-box" style="max-width:560px;">
-      <div class="flex items-center gap-2 divider-b" style="padding:12px 16px;">
+      <div class="flex items-center gap-2 divider-b" style="padding:14px 18px;">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="muted"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
         <input id="search-input" type="text" placeholder="搜索公开案例、专栏、增长打法、Skill（不索引付费正文）…" oninput="renderSearchResults()" style="width:100%;border:none;outline:none;background:transparent;font-size:14px;" />
         <button onclick="closeModal('search-modal')" class="kbd">ESC</button>
       </div>
-      <div id="search-results" style="padding:8px;max-height:380px;overflow-y:auto;"></div>
+      <div id="search-results" style="padding:10px;max-height:380px;overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -467,11 +785,11 @@
 
   <div id="llms-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal('llms-modal')">
     <div class="modal-box">
-      <div class="flex items-center justify-between divider-b" style="padding:14px 18px;">
+      <div class="flex items-center justify-between divider-b" style="padding:16px 20px;">
         <span class="mono text-xs" style="font-weight:600;">https://pocomind.com/llms.txt · GEO & Agent 索引文件</span>
         <button onclick="closeModal('llms-modal')" class="btn-ghost-sm">✕</button>
       </div>
-      <div class="flex flex-col gap-3" style="padding:18px;">
+      <div class="flex flex-col gap-3" style="padding:20px;">
         <div class="text-xs muted">供主流 AI 搜索引擎与 Coding Agent 读取的站点实体与免费知识清单，自动排除 noindex 及下架内容。</div>
         <pre class="code-box"># Pocomind (破壳计划)
 > 面向 AI 时代一人公司（OPC）的 AI 学习与商业实战社区，立足深圳，同时提供企业 AI 落地与内容服务。
@@ -497,19 +815,19 @@
   <script>
     // ===================== STATE (PRD v1.2 FULL STATE MACHINE) =====================
     const state = {
-      route: 'home',              // home | article | learn | skills | events | business | pro | mcp | genesis | about | privacy | terms
-      memberStatus: 'guest',      // guest | active | expired  (PRD §5.2)
-      loggedPhone: '',            // PRD §5.1 unified phone key
-      checkoutEnv: 'pc',          // pc | wechat_h5 | ios_mp  (PRD §5.3 & §5.5)
-      agreedNoRefund: false,      // PRD §5.2 mandatory checkbox
-      proSkillQuotaLeft: 20,      // PRD §5.2 daily anti-scraping limit (20/day)
-      feedTab: 'recommend',       // recommend | latest | playbooks | columns | pulse (PRD §4.1)
+      route: 'home',
+      memberStatus: 'guest',      // guest | active | expired
+      loggedPhone: '',
+      checkoutEnv: 'pc',          // pc | wechat_h5 | ios_mp
+      agreedNoRefund: false,
+      proSkillQuotaLeft: 20,
+      feedTab: 'recommend',       // recommend | latest | playbooks | columns | pulse
       channelFilter: 'all',       // all | content-ip | marketing-commerce | vibe-coding | agent-workflow | skill | event
       accessFilter: 'all',        // all | free | pro
       learnChannel: 'all',
       skillDept: 'all',
       activeArticleId: 'art-wechat-1',
-      articleViewMode: 'reader',  // reader | markdown
+      articleViewMode: 'reader',
       bookmarkedIds: ['art-free-geo'],
       darkTheme: false
     };
@@ -526,30 +844,30 @@
 
     const RADAR_ITEMS = [
       {
-        tag: '海外一手观察', source: '社区情报 · 本土化拆解', metric: 'SaaS 微工具样本',
-        title: '针对细分电商售后的多语种自动化插件增长路径拆解',
-        insight: '聚焦单一高频工单痛点，通过垂直社区精准答疑获取首批付费客户，完整拆解冷启动与定价结构。',
-        actionLabel: '阅读免费拆解', articleId: 'art-overseas-1'
+        tag: '海外一手观察', metric: '零广告冷启动',
+        title: '欧洲电商售后多语种插件：如何靠垂直社区拿到首批付费客户',
+        insight: '聚焦单一高频工单痛点，完整拆解冷启动路径与定价结构。',
+        articleId: 'art-overseas-1'
       },
       {
-        tag: '深度实战复盘', source: 'Genesis 智囊团原创', metric: '含配套商业 Skill',
-        title: '从非标外贸询盘到自动报价：一个垂直 AI 工具的 14 天 MVP 交付',
-        insight: '跳过复杂 CRM，围绕高频报价痛点跑通极窄商业闭环，附带架构拆解与成本结构。',
-        actionLabel: '看复盘与框架', articleId: 'art-pro-case'
+        tag: 'GEO 增长支柱', metric: '引用率 10%→60%',
+        title: '2026 GEO 实战手册：让豆包、DeepSeek 主动引用你的品牌',
+        insight: '150 字定义卡 + 量化对比表 + FAQPage Schema 单站实操标准。',
+        articleId: 'art-free-geo'
       },
       {
-        tag: '基建与工具', source: 'OPC 公共基建', metric: '免费可用 Skill',
-        title: 'GEO 品牌可见度体检与 OPC 政策申报自检工具已上线',
-        insight: '无需命令行，打开即用一键复制指令，快速核查品牌在 AI 搜索引擎中的结构化缺口。',
-        actionLabel: '打开免费 Skill', skillId: 'sk-geo-audit'
+        tag: '免费自研工具', metric: '开箱即用 Skill',
+        title: 'GEO 品牌可见度体检 & OPC 政策申报自检助手已免费上线',
+        insight: '无需命令行，一键复制即可核查品牌在 AI 搜索中的结构化缺口。',
+        skillId: 'sk-geo-audit'
       }
     ];
 
     const PLAYBOOKS = [
       {
         id: 'pb-1', code: 'P01', category: '需求验证', casesCount: 12,
-        title: '先拿可交互原型在垂直社区解决 20 个真实痛点，拿到预售定金再写正式代码',
-        why: '避免闭门造车；在最简陋原型阶段验证客户真实付费意愿，上线首日即具备现金流基础。',
+        title: '先拿可交互原型解决 20 个真实痛点，拿到预售定金再写正式代码',
+        why: '避免闭门造车；在最简原型阶段验证客户真实付费意愿，上线首日即具备现金流基础。',
         cases: ['垂直外贸报价工具复盘', '海外独立站售后插件拆解'],
         steps: [
           '锁定 1 个高频且带明确成本痛点的具体业务动作',
@@ -560,19 +878,19 @@
       },
       {
         id: 'pb-2', code: 'P02', category: 'GEO 增长', casesCount: 7,
-        title: '新模型/新工具发布 24 小时内，输出带量化对比表与 FAQ 的单站结构化实测页',
-        why: '单站全子目录 + 首段核心定义 + 量化表格 + FAQPage Schema 极易成为 AI 搜索引擎首选引用信源。',
+        title: '新工具发布 24 小时内，输出带量化对比表与 FAQ 的单站实测页',
+        why: '单站全子目录 + 首段核心定义 + 量化表格 + FAQPage Schema 极易成为 AI 搜索首选引用信源。',
         cases: ['2026 GEO 品牌搜索实战手册', '单站子目录权重聚合实践'],
         steps: [
-          '用真实商业场景素材（非玩具示例）在首日完成实测对比',
+          '用真实商业场景素材在首日完成实测对比',
           '按模板 2 发布：150 字核心定义 + 量化表 + 3 组高频 FAQ',
-          '同步发布社媒精简摘要并将原文链接回指单站详情页'
+          '同步发布社媒摘要并将原文链接回指单站详情页'
         ],
         antiPattern: '反例：只发情绪化快讯，48 小时后零搜索复利。'
       },
       {
         id: 'pb-3', code: 'P03', category: '工作流交付', casesCount: 6,
-        title: '把抽象的「AI 咨询」产品化为「7 天上线 1 个具体岗位数字员工」',
+        title: '把抽象的「AI 咨询」产品化为「7 天上线 1 个岗位数字员工」',
         why: '以明确岗位交付物和验收标准替代模糊顾问费，大幅缩短企业客户的信任与决策周期。',
         cases: ['Pocomind 企业内部优化系统交付实践'],
         steps: [
@@ -586,68 +904,68 @@
 
     const FEED_ITEMS = [
       {
+        id: 'art-pro-case', template: 'original_paywall', cardType: 'case',
+        tab: ['recommend', 'latest', 'columns'], channel: 'vibe-coding', channelName: 'Vibe Coding', access: 'pro',
+        columnName: 'Pocomind 商业实战专栏 · No.04',
+        title: '从非标外贸询盘到自动报价：一个垂直 AI 工具的 14 天 MVP 交付复盘',
+        summary: '跳过臃肿 CRM，用 Vibe Coding 聚焦单一报价闭环签下 6 家工厂年费合同。前 40% 方法框架公开，后 60% 真账本与商业级 Skill 服务端严格鉴权。',
+        author: 'Martin', authorBadge: 'Genesis 智囊团',
+        readTime: '12 分钟', date: '12-11', views: '3.8k', likes: 342, skillCount: 1,
+        relatedSkillId: 'sk-rfq-quote', url: '/posts/vibe-coding-trade-quote-180k'
+      },
+      {
         id: 'art-wechat-1', template: 'curated_wechat', cardType: 'curated',
         tab: ['recommend', 'latest'], channel: 'content-ip', channelName: '内容与IP', access: 'free',
         sourceAccount: '精选合作公众号示例', originalAuthor: '特约作者',
-        title: '[模板1示例] 数字产品一人公司拆解：用 AI 重构内容生产与自动履约的完整 SOP',
-        summary: '演示过渡期公众号精选策展页形态：顶部来源标注 + Pocomind 原创破壳导读（≥30% 结构化增量）+ 版权说明 + 文末站内 Skill 转化钩子。',
-        author: 'Pocomind 编辑部提炼', authorBadge: '公众号精选策展',
-        readTime: '6 分钟阅读', date: '2026-12-12', views: '2.4k', likes: 186, skillCount: 1,
+        title: '数字产品一人公司拆解：用 AI 重构内容生产与自动履约的完整 SOP',
+        summary: '过渡期优质公众号策展模板演示：顶部规范来源标注 + Pocomind 原创破壳导读（≥30% 结构化增量）+ 文末自研 Skill 转化钩子。',
+        author: 'Pocomind 编辑部', authorBadge: '公众号精选策展',
+        readTime: '6 分钟', date: '12-12', views: '2.4k', likes: 186, skillCount: 1,
         relatedSkillId: 'sk-xhs-radar', url: '/posts/digital-product-opc-sop'
-      },
-      {
-        id: 'art-pro-case', template: 'original_paywall', cardType: 'case',
-        tab: ['recommend', 'latest', 'columns'], channel: 'vibe-coding', channelName: 'Vibe Coding', access: 'pro',
-        columnName: '《Pocomind 商业实战专栏》第 04 篇',
-        title: '[模板3示例] 从非标外贸询盘到自动报价：一个垂直 AI 工具的 14 天 MVP 交付复盘',
-        summary: '演示原创软付费墙内容页：前 40% 方法框架服务端公开抓取，后 60% 完整真账本与商业级 Skill 严格服务端截断，支持阅读版 / .md 一致鉴权。',
-        author: 'Martin', authorBadge: 'Genesis 智囊团',
-        readTime: '12 分钟阅读', date: '2026-12-11', views: '3.8k', likes: 342, skillCount: 1,
-        relatedSkillId: 'sk-rfq-quote', url: '/posts/vibe-coding-trade-quote-180k'
       },
       {
         id: 'art-free-geo', template: 'original_free', cardType: 'tutorial',
         tab: ['recommend', 'latest', 'columns'], channel: 'marketing-commerce', channelName: '营销与跨境', access: 'free',
-        columnName: '《GEO 品牌搜索实战手册》',
-        title: '[模板2示例] 2026 GEO 实战指南：如何让豆包、DeepSeek 和 ChatGPT 主动引用你的品牌？',
-        summary: '演示原创全免费 SEO/GEO 支柱页：150 字核心定义卡 + 量化对比表 + FAQPage Schema 问答块，助力单站长尾流量复利。',
+        columnName: 'GEO 品牌搜索实战手册',
+        title: '2026 GEO 实战指南：如何让豆包、DeepSeek 和 ChatGPT 主动引用你的品牌？',
+        summary: '原创全免费 SEO/GEO 支柱页：150 字核心定义卡、量化对比表、FAQPage JSON-LD 与 /llms.txt 全套单站工程配置。',
         author: '陈佳豪', authorBadge: 'Genesis · AI 营销',
-        readTime: '9 分钟阅读', date: '2026-12-10', views: '5.1k', likes: 419, skillCount: 1,
+        readTime: '9 分钟', date: '12-10', views: '5.1k', likes: 419, skillCount: 1,
         relatedSkillId: 'sk-geo-audit', url: '/posts/geo-brand-search-guide-2026'
       },
       {
         id: 'art-overseas-1', template: 'original_free', cardType: 'overseas',
         tab: ['recommend', 'latest'], channel: 'marketing-commerce', channelName: '营销与跨境', access: 'free',
-        title: '[海外一手拆解] 聚焦欧洲电商售后的多语种 AI 插件：零广告冷启动路径分析',
-        summary: '海外公开社区一手案例本土化拆解，中文互联网零重复度，附带可落地的细分场景切入策略与定价分析。',
+        title: '聚焦欧洲电商售后的多语种 AI 插件：零广告冷启动路径分析',
+        summary: '海外公开社区一手案例本土化拆解，中文互联网零重复度，附带细分场景切入策略与订阅定价结构分析。',
         author: 'Pocomind 情报雷达', authorBadge: '海外一手拆解',
-        readTime: '7 分钟阅读', date: '2026-12-12', views: '3.1k', likes: 268, skillCount: 1,
+        readTime: '7 分钟', date: '12-12', views: '3.1k', likes: 268, skillCount: 1,
         relatedSkillId: 'sk-geo-audit', url: '/posts/shopify-eu-support-opc-14k'
       },
       {
         id: 'art-skill-drop', template: 'original_paywall', cardType: 'skill',
         tab: ['recommend', 'latest'], channel: 'agent-workflow', channelName: 'Agent工作流', access: 'pro',
-        title: '[Skill 上新] 客户非标询盘清洗 → 毛利校验 → 双语报价单生成工作流 v2.4',
-        summary: '沉淀自真实业务交付的商业级工作流 Skill，支持可视化一键复制与后续 Stage 2 个人 MCP API Key 调用。',
+        title: '客户非标询盘清洗 → 毛利校验 → 双语报价单生成工作流 v2.4',
+        summary: '沉淀自真实业务交付的商业级工作流 Skill，支持可视化一键复制与单日 20 次防拖库安全限额。',
         author: '衍奇 Enki', authorBadge: 'Genesis · AI 架构',
-        readTime: '商业级 Skill', date: '2026-12-09', views: '1.9k', likes: 205, skillCount: 1,
+        readTime: '商业 Skill', date: '12-09', views: '1.9k', likes: 205, skillCount: 1,
         relatedSkillId: 'sk-rfq-quote', url: '/skills/lead-to-proposal-agent'
       },
       {
         id: 'art-event-replay', template: 'original_paywall', cardType: 'event',
         tab: ['recommend', 'columns'], channel: 'content-ip', channelName: '内容与IP', access: 'pro',
-        title: '[活动回放] 空中茶话会 #19：AIGC 商业短片与角色一致性工作流实操复盘',
+        title: '空中茶话会 #19：AIGC 商业短片与角色一致性工作流实操复盘',
         summary: '从分镜脚本、角色一致性控制到客户交付标准全流程演示。文字精华公开，完整录屏与参数包 Pro 解锁。',
         author: 'Panda', authorBadge: 'Genesis · AIGC 导演',
-        readTime: '54 分钟视频', date: '2026-12-08', views: '2.9k', likes: 278, skillCount: 1,
+        readTime: '54 分钟视频', date: '12-08', views: '2.9k', likes: 278, skillCount: 1,
         relatedSkillId: 'sk-aigc-storyboard', url: '/events/replay-19-aigc-workflow'
       },
       {
         id: 'art-pulse-1', template: 'original_free', cardType: 'pulse',
         tab: ['recommend', 'latest', 'pulse'], channel: 'agent-workflow', channelName: 'Agent工作流', access: 'free',
-        title: '[破壳动态 · 已过审] 用社区多语种客服 Skill 跑通独立站自动接待，分享踩坑记录并寻海外社媒搭档',
-        summary: 'PRD §5.4 合规演示：所有用户提交的破壳动态与评论均经过内容安全机审 + 后台人工复核后对外展示，支持展示阶段进度与需求撮合。',
-        author: '阿木 · 破壳成员', authorBadge: '深圳 OPC',
+        title: '用社区多语种客服 Skill 跑通独立站自动接待，分享踩坑记录并寻海外社媒搭档',
+        summary: '先审后发社区动态示例：展示 OPC 阶段真实进展、省时数据与合作需求，所有 UGC 均经内容安全机审 + 后台复核后公开。',
+        author: '阿木', authorBadge: '深圳 OPC',
         readTime: '破壳动态', date: '5 小时前', views: '680', likes: 64, skillCount: 0,
         url: '/posts/pulse-etsy-cs-skill-week3'
       }
@@ -656,42 +974,42 @@
     const SKILLS = [
       {
         id: 'sk-geo-audit', name: 'GEO 品牌可见度与问答结构体检 Skill', dept: '营销与跨境部', access: 'free',
-        users: '1,420 次使用', costSave: '省去 6 小时人工检索',
+        users: '1,420 次使用', costSave: '省 6 小时检索',
         desc: '输入品牌与核心业务词，自动生成 AI 搜索引擎高频商业提问、可引用定义段、llms.txt 与 FAQ Schema 清单。',
         steps: ['输入品牌名称、核心产品与 5 个高频业务词', '模拟 15 个目标客户在主流 AI 引擎中的真实提问', '输出可直接嵌入网页的定义卡、对比表与 FAQ 结构块'],
         promptPreview: `# Pocomind Skill: geo-brand-audit (Free)\n## Input\n- Brand: {{brand}}\n- Core Offer: {{business}}\n## Output\n1. 10 个高商业意图 AI 搜索提问\n2. 每题 120 字以内「定义 + 数据支撑」可引用段落\n3. 站内 /llms.txt 与 Schema FAQPage 草案`
       },
       {
         id: 'sk-xhs-radar', name: '专业内容 → 多平台高意图图文重构 Skill', dept: '内容获客部', access: 'free',
-        users: '2,180 次使用', costSave: '日产 5 篇结构化图文',
+        users: '2,180 次使用', costSave: '日产 5 篇图文',
         desc: '将长篇实战复盘或专业文档一键重构为痛点封面标题、6 页逻辑卡片文案与评论区互动引导脚本。',
         steps: ['输入原始专业长文或业务复盘记录', '生成 5 组克制、结果导向的封面标题', '输出 6 页精简执行卡片与互动引导话术'],
         promptPreview: `# Pocomind Skill: content-repurpose-matrix (Free)\n## Task\n将专业长文重构为 6 页高收藏图文：\n- 封面大字 <= 14 字（清晰痛点/结果，拒绝浮夸词）\n- P2-P5 每页只讲 1 个可执行动作\n- P6 引导评论关键词获取配套工具`
       },
       {
-        id: 'sk-rfq-quote', name: '外贸 / ToB 询盘自动解析 → 定制报价单工作流', dept: '客服与交付部', access: 'pro',
-        users: '640 次导入', costSave: '每单省 3.5 小时方案时间',
+        id: 'sk-rfq-quote', name: '外贸 / ToB 询盘自动解析 → 定制报价单', dept: '客服与交付部', access: 'pro',
+        users: '640 次导入', costSave: '每单省 3.5h',
         desc: 'Pocomind 商业级自研工作流：读取非标询盘邮件/PDF，自动匹配价格底表、校验毛利红线并生成英文正式报价单。',
         steps: ['导入客户原始询盘邮件或 Excel 需求单', '提取 SKU、数量、交期与认证风险字段', '对照底表校验毛利率 >= 28% 并生成英文报价单'],
         promptPreview: `# Pocomind Commercial Skill v2.4 (Pro)\n## Pipeline: RFQ_Parser -> Margin_Guard -> Bilingual_Proposal\n1. 提取标准 JSON 规格表并标记异常交期/认证条款\n2. 校验 price_sheet.csv 最低毛利率阈值\n3. 输出正式英文报价正文 + 3 天后跟进邮件模板`
       },
       {
         id: 'sk-aigc-storyboard', name: 'AIGC 商业短片分镜与角色一致性工作流', dept: '内容获客部', access: 'pro',
-        users: '510 次导入', costSave: '视觉制作成本降 75%',
+        users: '510 次导入', costSave: '成本降 75%',
         desc: '由 Genesis 智囊团共创：标准化角色设定锚点、镜头景别提示词模板与视频参数配置，保障商业级出片稳定。',
         steps: ['输入 60 秒脚本大纲与品牌视觉规范', '锁定角色三视图锚点与光影词库', '批量生成 12 镜双语分镜提示词与运镜指令'],
         promptPreview: `# Pocomind AIGC Director Skill (Pro)\n## Consistency Lock\n- Character Anchor & Brand Palette Lock\n- Camera Grammar: 35mm anamorphic, clean rim light\n## Output\n按 3 秒钩子 -> 场景演绎 -> 品牌落版输出 12 镜头双语 Prompt`
       },
       {
         id: 'sk-vibe-mvp', name: 'Vibe Coding 72 小时 MVP 规格书生成器', dept: '产品开发部', access: 'free',
-        users: '1,890 次使用', costSave: '避免 80% 过度开发返工',
+        users: '1,890 次使用', costSave: '少 80% 返工',
         desc: '将模糊想法收敛为 AI 编程工具可直接执行的 3 页面清单、核心数据表与最小商业闭环。',
         steps: ['描述目标用户与单一核心付费点', '自动裁剪非核心功能，锁定 MVP 范围', '输出可直接交给 AI 编程助手的 PRD.md 与目录结构'],
         promptPreview: `# Pocomind Skill: vibe-coding-mvp (Free)\n## Rule: 极简商业闭环优先\n1. 明确 1 个核心付费/留资动作\n2. 列出不超过 4 张核心数据表\n3. 输出分阶段执行指令`
       },
       {
         id: 'sk-opc-policy', name: '深圳及全国 OPC 政策补贴与算力券匹配助手', dept: 'OPC 基建', access: 'free',
-        users: '980 次使用', costSave: '精准匹配免租空间与算力券',
+        users: '980 次使用', costSave: '匹配免租/算力',
         desc: '覆盖深圳、北京、上海、杭州、苏州等地最新 OPC 扶持政策，按主体类型输出可申报空间与材料清单。',
         steps: ['选择所在城市与公司主体类型', '筛选免租工位、算力券与开办支持条款', '生成申报准备清单与官方核实入口'],
         promptPreview: `# Pocomind Skill: opc-policy-matcher (Free)\n对照 2026 公开 OPC 政策库，按所在城市与业务方向输出匹配度最高的 3 个扶持空间与算力券申请清单。`
@@ -699,19 +1017,19 @@
     ];
 
     const GENESIS_MEMBERS = [
-      { name: 'Roria', role: 'Founder · AI 视觉设计 / 产品开发', area: '品牌创意与 AI 产品落地' },
-      { name: 'Garbo', role: 'Co-founder · 社交媒体 / IP 孵化', area: '内容策略与个人品牌增长' },
-      { name: '衍奇 Enki', role: 'AI Native 系统建造者', area: 'Vibe Coding 与企业 AI 落地' },
-      { name: '陈佳豪', role: 'AI 营销与品牌增长', area: 'GEO 品牌搜索与电商增长' },
-      { name: 'Martin', role: '外贸从业者 · AI 实战派', area: 'Vibe Coding 与外贸业务融合' },
-      { name: '阿阳', role: 'AI Agent 实战讲师', area: 'Agent 工作流与实战教学' },
-      { name: 'Panda', role: 'AIGC 导演 · 内容 IP', area: 'AI 影视、商业广告与漫剧工作流' },
-      { name: 'Zhizhou', role: '技术顾问 · AI 工程师', area: '多智能体与软件系统架构' }
+      { name: 'Roria', initial: 'R', role: 'Founder · AI 视觉 / 产品', area: '品牌创意与 AI 产品落地' },
+      { name: 'Garbo', initial: 'G', role: 'Co-founder · 社媒 / IP', area: '内容策略与个人品牌增长' },
+      { name: '衍奇 Enki', initial: 'E', role: 'AI Native 系统建造者', area: 'Vibe Coding 与企业 AI 落地' },
+      { name: '陈佳豪', initial: '陈', role: 'AI 营销与品牌增长', area: 'GEO 品牌搜索与电商增长' },
+      { name: 'Martin', initial: 'M', role: '外贸从业者 · AI 实战', area: 'Vibe Coding 与外贸业务融合' },
+      { name: '阿阳', initial: '阳', role: 'AI Agent 实战讲师', area: 'Agent 工作流与实战教学' },
+      { name: 'Panda', initial: 'P', role: 'AIGC 导演 · 内容 IP', area: 'AI 影视与漫剧工作流' },
+      { name: 'Zhizhou', initial: 'Z', role: '技术顾问 · AI 工程师', area: '多智能体与软件系统架构' }
     ];
 
     const EVENTS = [
-      { id: 'ev-1', status: '即将开始', type: '线上直播共学 · 免费', date: '周四 20:00', title: '实战共学：用 Pocomind 自研 Skill 30 分钟搭一套高意图内容工作流', host: '阿阳 · AI Agent 实战讲师', access: 'free', attendees: 184 },
-      { id: 'ev-2', status: '报名中', type: '深圳线下破壳局 · Pro / Genesis', date: '深圳南山 · 定期举办', title: '破壳闭门局 Vol.08：跨境外贸与 Vibe Coding 一人公司实战复盘', host: 'Roria & Martin · Pocomind', access: 'pro', attendees: 36 },
+      { id: 'ev-1', status: '即将开始', type: '线上直播共学', date: '周四 20:00', title: '实战共学：用 Pocomind 自研 Skill 30 分钟搭一套高意图内容工作流', host: '阿阳 · AI Agent 实战讲师', access: 'free', attendees: 184 },
+      { id: 'ev-2', status: '报名中', type: '深圳线下破壳局', date: '深圳南山 · 定期举办', title: '破壳闭门局 Vol.08：跨境外贸与 Vibe Coding 一人公司实战复盘', host: 'Roria & Martin · Pocomind', access: 'pro', attendees: 36 },
       { id: 'ev-3', status: '往期回放', type: '空中茶话会 #19', date: '54 分钟视频 + 图文纪要', title: 'AIGC 商业短片与角色一致性工作流实操复盘', host: 'Panda · AIGC 导演', access: 'pro', articleId: 'art-event-replay', attendees: 620 },
       { id: 'ev-4', status: '往期回放', type: '空中茶话会 #18', date: '48 分钟视频 + 图文纪要', title: '垂直外贸 AI 工具 14 天 MVP 交付与高客单成交复盘', host: 'Martin · Genesis 智囊团', access: 'pro', articleId: 'art-pro-case', attendees: 815 }
     ];
@@ -740,8 +1058,8 @@
       if (next === 'active' && !state.loggedPhone) state.loggedPhone = '138****8826';
       const msgs = {
         guest: '已切换「未付费访客态」：软付费墙与商业 Skill 处于服务端截断状态',
-        active: '已切换「Pro 有效态（active）」：全站深度复盘、商业 Skill（20次/日风控）已解锁',
-        expired: '已切换「Pro 已到期降级态（expired）」：保留历史收藏/发帖，MCP Key 自动降级为每日 20 次免费额度'
+        active: '已切换「Pro 有效态」：全站深度复盘、商业 Skill（20次/日风控）已解锁',
+        expired: '已切换「Pro 已到期降级态」：保留历史收藏/发帖，MCP Key 自动降级为每日 20 次免费额度'
       };
       showToast(msgs[next]);
       render();
@@ -750,7 +1068,7 @@
     function toggleStandaloneTheme() {
       state.darkTheme = !state.darkTheme;
       document.body.classList.toggle('standalone-dark', state.darkTheme);
-      document.getElementById('theme-btn').textContent = state.darkTheme ? '浅色模式' : '深色模式';
+      document.getElementById('theme-btn').textContent = state.darkTheme ? '浅色' : '深色';
     }
 
     function toggleMobileNav() { document.getElementById('mobile-nav').classList.toggle('hidden'); }
@@ -784,20 +1102,20 @@
 
     function updateChrome() {
       const urlMap = {
-        home: 'https://pocomind.com/',
-        learn: state.learnChannel === 'all' ? 'https://pocomind.com/learn' : `https://pocomind.com/learn/${state.learnChannel}`,
-        skills: 'https://pocomind.com/skills',
-        events: 'https://pocomind.com/events',
-        business: 'https://pocomind.com/business',
-        pro: 'https://pocomind.com/pro',
-        mcp: 'https://pocomind.com/mcp',
-        genesis: 'https://pocomind.com/genesis',
-        about: 'https://pocomind.com/about',
-        privacy: 'https://pocomind.com/privacy',
-        terms: 'https://pocomind.com/terms',
-        article: `https://pocomind.com${(FEED_ITEMS.find(x => x.id === state.activeArticleId) || FEED_ITEMS[0]).url}${state.articleViewMode === 'markdown' ? '.md' : ''}`
+        home: 'pocomind.com/',
+        learn: state.learnChannel === 'all' ? 'pocomind.com/learn' : `pocomind.com/learn/${state.learnChannel}`,
+        skills: 'pocomind.com/skills',
+        events: 'pocomind.com/events',
+        business: 'pocomind.com/business',
+        pro: 'pocomind.com/pro',
+        mcp: 'pocomind.com/mcp',
+        genesis: 'pocomind.com/genesis',
+        about: 'pocomind.com/about',
+        privacy: 'pocomind.com/privacy',
+        terms: 'pocomind.com/terms',
+        article: `pocomind.com${(FEED_ITEMS.find(x => x.id === state.activeArticleId) || FEED_ITEMS[0]).url}${state.articleViewMode === 'markdown' ? '.md' : ''}`
       };
-      document.getElementById('url-preview').textContent = urlMap[state.route] || 'https://pocomind.com/';
+      document.getElementById('url-preview').textContent = urlMap[state.route] || 'pocomind.com/';
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const key = btn.getAttribute('data-nav');
@@ -810,25 +1128,22 @@
       const authBtn = document.getElementById('header-auth-btn');
       if (state.memberStatus === 'active') {
         dot.className = 'dot dot-ok';
-        label.textContent = 'Pro 有效态（点此切已到期态）';
+        label.textContent = 'Pro 有效态';
         authBtn.textContent = `${state.loggedPhone || '138****8826'} · Pro`;
       } else if (state.memberStatus === 'expired') {
         dot.className = 'dot dot-err';
-        label.textContent = 'Pro 已到期降级态（点此切访客）';
+        label.textContent = 'Pro 已到期';
         authBtn.textContent = `${state.loggedPhone || '138****8826'} · 已到期`;
       } else {
         dot.className = 'dot dot-warn';
-        label.textContent = '访客态（点此切 Pro / 已到期）';
-        authBtn.textContent = state.loggedPhone ? `${state.loggedPhone}` : '登录 / 绑定手机';
+        label.textContent = '访客态（点切 Pro）';
+        authBtn.textContent = state.loggedPhone ? state.loggedPhone : '登录';
       }
     }
 
     function badgeHtml(access, extraLabel) {
       if (access === 'pro') {
-        return `<span class="badge-pro">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-          ${isProActive() ? 'Pro 已解锁' : (extraLabel || 'Pro 专享')}
-        </span>`;
+        return `<span class="badge-pro">${isProActive() ? 'Pro 已解锁' : (extraLabel || 'Pro 专享')}</span>`;
       }
       return `<span class="badge-free">${extraLabel || '免费'}</span>`;
     }
@@ -839,9 +1154,9 @@
         <div class="alert-banner">
           <div>
             <strong>你的 Pocomind Pro 会员已到期：</strong>
-            <span class="muted">历史收藏（${state.bookmarkedIds.length} 篇）与破壳动态发帖已保留；个人 MCP API Key 已自动降级为每日 20 次免费额度（不报错断连）。</span>
+            <span class="muted">历史收藏（${state.bookmarkedIds.length} 篇）与破壳动态已保留；个人 MCP Key 已自动降级为每日 20 次免费额度。</span>
           </div>
-          <button onclick="openCheckoutModal()" class="btn-primary shrink-0">一键续费恢复 Pro</button>
+          <button onclick="openCheckoutModal()" class="btn-primary-sm shrink-0">一键续费恢复 Pro</button>
         </div>
       `;
     }
@@ -866,7 +1181,7 @@
       root.innerHTML = html;
     }
 
-    // ---------- 1. HOME ----------
+    // ---------- 1. HOME (4-TIER EDITORIAL HIERARCHY) ----------
     function renderHome() {
       const filtered = FEED_ITEMS.filter(item => {
         const matchTab = item.tab.includes(state.feedTab);
@@ -879,55 +1194,78 @@
       });
 
       return `
-        <!-- Clean Editorial Hero (Non-tech friendly, no CLI wall on top) -->
-        <section class="divider-b flex flex-wrap items-end justify-between gap-4" style="padding-bottom:22px;margin-bottom:24px;">
-          <div style="max-width:670px;">
-            <h1 class="h1">AI 时代一人公司（OPC）的破壳实战社区</h1>
-            <p class="muted text-sm" style="margin:8px 0 0;line-height:1.65;">
-              用开箱即用的自研 Skill 与真实商业拆解，把 AI 变成你的产品、内容与现金流。单站聚合 4 大 OPC 赛道、免费入门指南与企业 AI 落地能力。
+        <!-- TIER 1: Asymmetric Editorial Hero Stage -->
+        <section class="hero-stage">
+          <div class="flex flex-col gap-5">
+            <div class="section-eyebrow">POCOMIND · 破壳计划 · 深圳</div>
+            <h1 class="display-h1">把 AI 变成一人公司的<br/>产品、内容与现金流</h1>
+            <p class="muted" style="font-size:15.5px;line-height:1.72;max-width:520px;margin:0;">
+              面向 AI 时代一人公司（OPC）的实战学习社区。用开箱即用的自研 Skill 与真实商业拆解，帮独立创造者跑通第一笔收入。
             </p>
+            <div class="flex flex-wrap items-center gap-5" style="padding-top:4px;">
+              <button onclick="navigate('skills')" class="btn-primary">免费领取实用 Skill →</button>
+              <button onclick="navigate('business')" class="btn-inline-link">企业 AI 落地合作 →</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs whisper" style="padding-top:6px;">
+              <span>4 大 OPC 垂直赛道</span>
+              <span>·</span>
+              <span>免费入门与策展永久开放</span>
+              <span>·</span>
+              <span>Web 与微信小程序账号互通</span>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2 shrink-0">
-            <button onclick="navigate('skills')" class="btn-primary">免费领取实用 Skill →</button>
-            <button onclick="navigate('business')" class="btn-outline">企业 AI 落地合作</button>
+
+          <!-- Editorial Focal Spotlight Card -->
+          <div onclick="navigate('article',{articleId:'art-pro-case'})" class="hero-spotlight">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="section-eyebrow">本期重磅拆解</span>
+              ${badgeHtml('pro', 'Pro 深度复盘')}
+            </div>
+            <h2 style="font-size:18px;font-weight:700;line-height:1.38;margin:10px 0 6px;letter-spacing:-0.015em;">
+              从非标外贸询盘到自动报价：一个垂直 AI 工具的 14 天 MVP 交付
+            </h2>
+            <p class="text-xs muted clamp-2" style="margin:0;line-height:1.6;">
+              跳过复杂 CRM，用 Vibe Coding 聚焦单一报价闭环签下 6 家工厂年费订阅，附带真实成本账本与配套商业 Skill。
+            </p>
+            <div class="hero-metric-row tabular">
+              <div>
+                <div class="text-xs whisper">MVP 交付周期</div>
+                <div class="hero-metric-val mono">14 天</div>
+              </div>
+              <div>
+                <div class="text-xs whisper">首年签约额</div>
+                <div class="hero-metric-val mono">¥180,000</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="whisper">Martin · Genesis 智囊团</span>
+              <span class="link-txt">阅读完整拆解 →</span>
+            </div>
           </div>
         </section>
 
-        <!-- Opportunity Radar (3 Clean Editorial Cards) -->
-        <section class="flex flex-col gap-3" style="margin-bottom:28px;">
-          <div class="flex items-center justify-between text-xs">
-            <div class="flex items-center gap-2">
-              <h2 class="h2" style="font-size:14.5px;">破壳机会观察</h2>
-              <span class="muted hide-sm">海外一手拆解 · 智囊团实战 · 政策红利</span>
-            </div>
-            <button onclick="navigate('learn')" class="link-txt text-xs">全部 4 大赛道 →</button>
-          </div>
-          <div class="grid-3">
+        <!-- TIER 2: Hairline 3-Column Opportunity Ticker Strip (Zero box clutter!) -->
+        <section class="radar-strip">
+          <div class="radar-grid">
             ${RADAR_ITEMS.map(r => `
-              <div onclick="${r.articleId ? `navigate('article',{articleId:'${r.articleId}'})` : `openSkillModal('${r.skillId}')`}" class="card card-hover flex flex-col justify-between gap-3" style="padding:17px;">
-                <div class="flex flex-col gap-2">
-                  <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="badge-tag" style="color:var(--foreground,#141413);font-weight:500;">${r.tag}</span>
-                    <span class="muted mono">${r.metric}</span>
-                  </div>
-                  <div class="h3" style="font-size:14px;">${r.title}</div>
-                  <div class="text-xs muted" style="line-height:1.58;">${r.insight}</div>
+              <div onclick="${r.articleId ? `navigate('article',{articleId:'${r.articleId}'})` : `openSkillModal('${r.skillId}')`}" class="radar-cell">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <span class="section-eyebrow">${r.tag}</span>
+                  <span class="mono whisper tabular">${r.metric}</span>
                 </div>
-                <div class="divider-t flex items-center justify-between text-xs" style="padding-top:10px;">
-                  <span class="muted">${r.source}</span>
-                  <span class="link-txt">${r.actionLabel} →</span>
-                </div>
+                <div class="radar-title">${r.title}</div>
+                <div class="text-xs muted clamp-2" style="line-height:1.6;">${r.insight}</div>
               </div>
             `).join('')}
           </div>
         </section>
 
-        <!-- Main 70/30 Feed + Sidebar -->
+        <!-- TIER 3: 68% Borderless Editorial Reading Stream + 32% Sticky Sidebar -->
         <div class="layout-main">
-          <div class="flex flex-col gap-4 min-w-0">
-            <!-- Level-1 Tabs (PRD §4.1: 5 exact tabs) -->
-            <div class="flex flex-wrap items-center justify-between gap-3 divider-b" style="padding-bottom:10px;">
-              <div class="flex items-center gap-1 scroll-x">
+          <div class="min-w-0">
+            <!-- Underlined Level-1 Tab Bar -->
+            <div class="tab-bar">
+              <div class="tab-list scroll-x">
                 ${[
                   { id: 'recommend', label: '推荐' },
                   { id: 'latest', label: '最新' },
@@ -939,22 +1277,22 @@
 
               <div class="flex items-center gap-2">
                 ${state.feedTab === 'pulse' ? `
-                  <button onclick="openPulseModal()" class="btn-primary" style="padding:5px 11px;">+ 发布破壳动态</button>
+                  <button onclick="openPulseModal()" class="btn-primary-sm" style="margin-bottom:6px;">+ 发布破壳动态</button>
                 ` : state.feedTab !== 'playbooks' ? `
                   <div class="seg-wrap">
                     ${[
                       { id: 'all', label: '全部' },
                       { id: 'free', label: '免费' },
-                      { id: 'pro', label: 'Pro 专享' }
+                      { id: 'pro', label: 'Pro' }
                     ].map(a => `<button onclick="state.accessFilter='${a.id}';render()" class="seg-btn ${state.accessFilter === a.id ? 'active' : ''}">${a.label}</button>`).join('')}
                   </div>
-                ` : `<span class="text-xs muted">按真实案例沉淀 · 点开看步骤与反例</span>`}
+                ` : ''}
               </div>
             </div>
 
-            ${state.feedTab === 'playbooks' ? renderPlaybooksList() : `
-              <!-- Level-2 Channel Pills (PRD §4.1: all 7 filters) -->
-              <div class="flex items-center gap-2 scroll-x" style="padding-bottom:2px;">
+            ${state.feedTab === 'playbooks' ? `<div style="padding-top:20px;">${renderPlaybooksList()}</div>` : `
+              <!-- Level-2 Channel Filter Pills -->
+              <div class="chip-row scroll-x">
                 ${[
                   { id: 'all', label: '全部赛道' },
                   { id: 'content-ip', label: '内容与IP' },
@@ -966,81 +1304,133 @@
                 ].map(c => `<button onclick="state.channelFilter='${c.id}';render()" class="chip-btn ${state.channelFilter === c.id ? 'active' : ''}">${c.label}</button>`).join('')}
               </div>
 
-              <div class="flex flex-col gap-3">
-                ${filtered.length === 0 ? `<div class="card muted" style="text-align:center;padding:36px;">当前筛选条件下暂无演示条目，点“全部赛道 / 全部”查看完整内容流。</div>` : filtered.map(renderFeedCard).join('')}
+              <!-- Borderless Hairline Feed Rows -->
+              <div class="feed-stream">
+                ${filtered.length === 0 ? `<div class="muted text-sm" style="text-align:center;padding:48px 16px;">当前筛选下暂无条目，可切回「全部赛道 / 全部」。</div>` : filtered.map(renderFeedRow).join('')}
               </div>
 
-              <!-- Standard SSR Pagination (PRD §4.1) -->
-              <div class="flex flex-wrap items-center justify-between gap-2 text-xs muted" style="padding-top:6px;">
-                <span>第 1 页 · 采用标准 SSR 分页归档（/learn/[channel]?page=2），确保 SEO & GEO 全量抓取</span>
+              <!-- Standard SSR Pagination -->
+              <div class="flex flex-wrap items-center justify-between gap-2 text-xs whisper" style="padding-top:24px;">
+                <span>第 1 页 · 标准 SSR 分页归档（/learn/[channel]?page=2）</span>
                 <div class="flex items-center gap-1">
-                  <span class="pill-muted">1</span>
-                  <button onclick="showToast('标准分页归档：线上指向 /learn/vibe-coding?page=2')" class="btn-ghost-sm">2</button>
-                  <button onclick="showToast('标准分页归档：线上指向 /learn/vibe-coding?page=3')" class="btn-ghost-sm">3</button>
+                  <span class="badge-pill-soft mono">1</span>
+                  <button onclick="showToast('标准分页归档：线上指向 /learn/vibe-coding?page=2')" class="btn-ghost-sm mono">2</button>
+                  <button onclick="showToast('标准分页归档：线上指向 /learn/vibe-coding?page=3')" class="btn-ghost-sm mono">3</button>
                 </div>
               </div>
             `}
           </div>
 
-          <!-- Right Sidebar -->
-          <aside class="flex flex-col gap-4">
-            <div class="card flex flex-col gap-3">
+          <!-- Right Sticky Sidebar: 1 High-Contrast Dark Anchor + 3 Quiet Subordinate Sections -->
+          <aside class="sticky-sidebar">
+            <!-- THE ONLY Dark Conversion Card on the Page -->
+            <div class="pro-anchor-card">
               <div class="flex items-center justify-between text-xs">
-                <span class="muted" style="font-weight:600;">POCOMIND PRO</span>
-                <span class="mono tabular" style="font-weight:600;">¥399 / 年</span>
+                <span style="letter-spacing:0.06em;font-weight:600;color:#fbbf24;">POCOMIND PRO</span>
+                <span class="mono tabular" style="font-weight:700;font-size:15px;">¥399 <span class="muted-on-dark" style="font-size:11.5px;font-weight:400;">/ 年</span></span>
               </div>
-              <div class="h3">解锁全部原创 OPC 真账本复盘与商业级自研 Skill</div>
-              <div class="flex flex-col gap-1 text-xs muted" style="line-height:1.65;">
-                <div>• 100% 原创商业复盘、真账本与茶话会完整回放</div>
-                <div>• 100+ 商业级工作流 Skill 持续更新（Web + 小程序同步）</div>
-                <div>• 手机号 + 微信 UnionID 统一账号，双端权益实时互通</div>
-                <div>• 优秀实践者可晋升 Genesis 参与企业项目分成</div>
+              <div style="font-size:17px;font-weight:680;line-height:1.38;letter-spacing:-0.015em;">
+                解锁全站 OPC 真账本复盘与商业级自研 Skill
+              </div>
+              <div class="flex flex-col gap-15 text-xs muted-on-dark" style="line-height:1.6;">
+                <div>✓ 原创商业复盘、真账本与茶话会完整回放</div>
+                <div>✓ 100+ 商业级工作流 Skill 持续更新</div>
+                <div>✓ Web + 微信小程序统一账号实时同步</div>
               </div>
               <div class="flex gap-2" style="padding-top:4px;">
-                <button onclick="openCheckoutModal()" class="btn-primary flex-1">${isProActive() ? '查看我的 Pro 权益' : '开通 Pro（终端自适应演示）'}</button>
-                <button onclick="navigate('pro')" class="btn-outline">权益对比</button>
+                <button onclick="openCheckoutModal()" class="btn-on-dark flex-1">${isProActive() ? 'Pro 有效中' : '立即开通 Pro →'}</button>
+                <button onclick="navigate('pro')" class="btn-ghost-on-dark">权益</button>
               </div>
             </div>
 
-            <div class="card flex flex-col gap-3">
+            <!-- Quiet Section 1: Featured Skills (NO outer card box!) -->
+            <div class="side-section">
               <div class="flex items-center justify-between">
-                <h2 class="h2" style="font-size:14px;">精选自研 Skill</h2>
+                <h2 class="section-title">精选自研 Skill</h2>
                 <button onclick="navigate('skills')" class="link-txt text-xs">全部 →</button>
               </div>
               <div class="flex flex-col">
-                ${SKILLS.slice(0, 4).map((sk, idx) => `
-                  <div onclick="openSkillModal('${sk.id}')" class="flex items-start justify-between gap-2 ${idx > 0 ? 'divider-t' : ''}" style="padding:9px 0;cursor:pointer;">
+                ${SKILLS.slice(0, 4).map(sk => `
+                  <div onclick="openSkillModal('${sk.id}')" class="side-list-item">
                     <div class="min-w-0">
-                      <div class="text-xs truncate" style="font-weight:500;">${sk.name}</div>
-                      <div class="text-xs muted" style="margin-top:2px;">${sk.dept} · ${sk.costSave}</div>
+                      <div class="text-xs truncate" style="font-weight:600;color:var(--foreground,#141413);">${sk.name}</div>
+                      <div class="text-xs whisper" style="margin-top:2px;">${sk.dept} · ${sk.costSave}</div>
                     </div>
-                    <div class="shrink-0">${badgeHtml(sk.access)}</div>
+                    <div class="shrink-0">${badgeHtml(sk.access, sk.access === 'pro' ? 'Pro' : '免费')}</div>
                   </div>
                 `).join('')}
               </div>
             </div>
 
-            <div class="card flex flex-col gap-3">
+            <!-- Quiet Section 2: Genesis Mentors -->
+            <div class="side-section">
               <div class="flex items-center justify-between">
-                <h2 class="h2" style="font-size:14px;">Genesis 智囊团</h2>
+                <h2 class="section-title">Genesis 智囊团</h2>
                 <button onclick="navigate('genesis')" class="link-txt text-xs">全部成员 →</button>
               </div>
-              <div class="flex flex-wrap gap-15">
-                ${GENESIS_MEMBERS.slice(0, 6).map(m => `
-                  <span onclick="navigate('genesis')" class="badge-tag" style="cursor:pointer;">${m.name}</span>
+              <div class="flex flex-col gap-2">
+                ${GENESIS_MEMBERS.slice(0, 4).map(m => `
+                  <div onclick="navigate('genesis')" class="side-list-item" style="align-items:center;padding:6px 8px;">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="avatar-dot">${m.initial}</span>
+                      <div class="min-w-0">
+                        <div class="text-xs truncate" style="font-weight:600;">${m.name}</div>
+                        <div class="text-xs whisper truncate">${m.role}</div>
+                      </div>
+                    </div>
+                  </div>
                 `).join('')}
               </div>
-              <div class="text-xs muted">来自设计、IP、GEO、外贸、Vibe Coding 与 Agent 架构的一线实践者。</div>
             </div>
 
-            <div class="sub-box flex flex-col gap-2" style="padding:18px;">
-              <div class="text-xs muted" style="font-weight:500;">企业 AI 落地 · 立足深圳</div>
-              <div class="h3" style="font-size:14px;">需要为团队定制 AI 应用、工作流或 GEO 品牌搜索？</div>
-              <div class="text-xs muted" style="line-height:1.6;">20+ 应用交付、10+ 企业内部优化系统经验，同一主域直连核心团队。</div>
-              <button onclick="navigate('business')" class="btn-outline w-full" style="margin-top:4px;">了解企业合作 (/business) →</button>
+            <!-- Quiet Section 3: Enterprise Bridge (Soft Stone Tint, Zero Border) -->
+            <div class="side-quiet-box">
+              <div class="text-xs whisper" style="font-weight:600;">企业 AI 落地 · 立足深圳</div>
+              <div style="font-size:14.5px;font-weight:650;line-height:1.4;">需要定制 AI 应用、工作流或 GEO 品牌搜索？</div>
+              <div class="text-xs muted" style="line-height:1.6;">20+ 应用交付经验，由核心研发与 Genesis 专家联合交付。</div>
+              <button onclick="navigate('business')" class="btn-inline-link" style="align-self:flex-start;margin-top:2px;font-size:12.5px;">了解企业合作 →</button>
             </div>
           </aside>
         </div>
+      `;
+    }
+
+    function renderFeedRow(item) {
+      const typeLabelMap = {
+        curated: '公众号策展', overseas: '海外拆解', case: 'OPC 复盘',
+        tutorial: '原创指南', skill: 'Skill 上新', event: '茶话会回放', pulse: '破壳动态'
+      };
+      return `
+        <article onclick="navigate('article',{articleId:'${item.id}'})" class="feed-row">
+          <!-- Tier A: Quiet Eyebrow + Single Status Marker -->
+          <div class="flex items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 whisper truncate">
+              <span style="color:var(--foreground,#141413);font-weight:500;">${item.channelName}</span>
+              <span>·</span>
+              <span>${item.columnName ? item.columnName : typeLabelMap[item.cardType]}</span>
+            </div>
+            <div class="shrink-0">${badgeHtml(item.access, item.access === 'pro' ? 'Pro 专享' : '免费')}</div>
+          </div>
+
+          <!-- Tier B: Loud Primary Title + Calm Summary -->
+          <h3 class="feed-title">${item.title}</h3>
+          <p class="feed-summary clamp-2">${item.summary}</p>
+
+          <!-- Tier C: Whisper Metadata -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs whisper" style="padding-top:4px;">
+            <div class="flex items-center gap-2">
+              <span style="color:var(--muted-foreground,#575752);font-weight:500;">${item.author}</span>
+              <span>·</span>
+              <span>${item.readTime}</span>
+              <span>·</span>
+              <span class="tabular">${item.date}</span>
+            </div>
+            <div class="flex items-center gap-3 mono tabular">
+              ${item.skillCount > 0 ? `<span style="color:var(--accent-warm-ink,#b45309);">附 Skill</span>` : ''}
+              <span>${item.views} 读</span>
+            </div>
+          </div>
+        </article>
       `;
     }
 
@@ -1048,16 +1438,16 @@
       return `
         <div class="grid-2">
           ${PLAYBOOKS.map(pb => `
-            <div onclick="openPlaybookModal('${pb.id}')" class="card card-hover flex flex-col justify-between gap-3">
+            <div onclick="openPlaybookModal('${pb.id}')" class="card card-hover flex flex-col justify-between gap-4">
               <div class="flex flex-col gap-2">
                 <div class="flex items-center justify-between text-xs">
-                  <span class="badge-tag" style="color:var(--foreground,#141413);font-weight:500;">${pb.category} · ${pb.code}</span>
-                  <span class="mono muted tabular">${pb.casesCount} 个验证案例</span>
+                  <span class="section-eyebrow">${pb.category} · ${pb.code}</span>
+                  <span class="mono whisper tabular">${pb.casesCount} 个验证案例</span>
                 </div>
-                <div class="h3" style="font-size:14px;">${pb.title}</div>
-                <div class="text-xs muted" style="line-height:1.6;">${pb.why}</div>
+                <div class="h3">${pb.title}</div>
+                <div class="text-xs muted" style="line-height:1.65;">${pb.why}</div>
               </div>
-              <div class="divider-t flex items-center justify-between text-xs muted" style="padding-top:10px;">
+              <div class="divider-t flex items-center justify-between text-xs whisper" style="padding-top:12px;">
                 <span class="truncate" style="padding-right:8px;">关联：${pb.cases[0]}</span>
                 <span class="link-txt shrink-0">看步骤 →</span>
               </div>
@@ -1067,48 +1457,7 @@
       `;
     }
 
-    function renderFeedCard(item) {
-      const typeLabelMap = {
-        curated: '公众号精选策展', overseas: '海外一手拆解', case: 'OPC 实战复盘',
-        tutorial: '原创 AI 指南', skill: '自研 Skill 上新', event: '茶话会回放', pulse: '破壳动态'
-      };
-      return `
-        <article onclick="navigate('article',{articleId:'${item.id}'})" class="card card-hover flex flex-col gap-2">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="badge-tag">${item.channelName}</span>
-              <span class="muted">${typeLabelMap[item.cardType]}</span>
-              ${item.cardType === 'curated' ? `<span class="muted">· 原载：${item.sourceAccount}</span>` : ''}
-            </div>
-            <div class="flex items-center gap-2">
-              ${item.skillCount > 0 ? `<span class="badge-tag" style="color:var(--foreground,#141413);">含 ${item.skillCount} 个 Skill</span>` : ''}
-              ${badgeHtml(item.access, item.access === 'free' ? '免费' : 'Pro 专享')}
-            </div>
-          </div>
-
-          <div class="flex flex-col gap-1" style="padding:2px 0;">
-            ${item.columnName ? `<div class="text-xs link-txt">${item.columnName}</div>` : ''}
-            <h3 class="h3">${item.title}</h3>
-            <p class="text-xs muted clamp-2" style="margin:0;line-height:1.6;">${item.summary}</p>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs muted" style="padding-top:4px;">
-            <div class="flex flex-wrap items-center gap-2">
-              <strong style="color:var(--foreground,#141413);font-weight:500;">${item.author}</strong>
-              <span class="pill-muted" style="padding:1px 6px;">${item.authorBadge}</span>
-              <span>· ${item.readTime}</span>
-              <span>· ${item.date}</span>
-            </div>
-            <div class="flex items-center gap-3 mono tabular">
-              <span>${item.views} 读</span>
-              <span>♥ ${item.likes}</span>
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    // ---------- 2. ARTICLE DETAIL (3 TEMPLATES + .MD + OG SHARE CARD) ----------
+    // ---------- 2. ARTICLE DETAIL (MAGAZINE-GRADE READING MEASURE) ----------
     function buildArticleMarkdown(item, relatedSkill) {
       const locked = item.template === 'original_paywall' && !isProActive();
       return `---
@@ -1144,12 +1493,12 @@ ${locked
       const bookmarked = state.bookmarkedIds.includes(item.id);
 
       const templateSwitcher = `
-        <div class="sub-box flex flex-wrap items-center justify-between gap-2 text-xs" style="margin-bottom:20px;">
-          <strong style="color:var(--foreground,#141413);">一键对比 PRD §4.2 三套内容页模板：</strong>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs" style="padding:20px 0 16px;">
+          <span class="whisper">切换对比 PRD §4.2 三套内容页模板：</span>
           <div class="flex flex-wrap gap-2">
-            <button onclick="navigate('article',{articleId:'art-wechat-1'})" class="${item.template === 'curated_wechat' ? 'btn-primary' : 'btn-outline'}" style="padding:5px 10px;">模板1：公众号策展（免费）</button>
-            <button onclick="navigate('article',{articleId:'art-free-geo'})" class="${item.template === 'original_free' ? 'btn-primary' : 'btn-outline'}" style="padding:5px 10px;">模板2：原创 SEO/GEO 全免费</button>
-            <button onclick="navigate('article',{articleId:'art-pro-case'})" class="${item.template === 'original_paywall' ? 'btn-primary' : 'btn-outline'}" style="padding:5px 10px;">模板3：原创软付费墙（Pro）</button>
+            <button onclick="navigate('article',{articleId:'art-wechat-1'})" class="chip-btn ${item.template === 'curated_wechat' ? 'active' : ''}">模板1：公众号策展</button>
+            <button onclick="navigate('article',{articleId:'art-free-geo'})" class="chip-btn ${item.template === 'original_free' ? 'active' : ''}">模板2：原创 SEO/GEO</button>
+            <button onclick="navigate('article',{articleId:'art-pro-case'})" class="chip-btn ${item.template === 'original_paywall' ? 'active' : ''}">模板3：原创软付费墙</button>
           </div>
         </div>
       `;
@@ -1159,8 +1508,8 @@ ${locked
         bodyHtml = `
           <div class="flex flex-col gap-3">
             <div class="sub-box flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span class="muted">经 Next.js Route Handler 动态输出（非 public/ 静态文件，软付费墙鉴权与网页 100% 一致）</span>
-              <button onclick="copyText(document.getElementById('md-source').textContent, '已复制纯净 Markdown')" class="btn-primary" style="padding:5px 10px;">复制 Markdown</button>
+              <span class="muted">经 Next.js Route Handler 动态输出（软付费墙鉴权与网页 100% 一致）</span>
+              <button onclick="copyText(document.getElementById('md-source').textContent, '已复制纯净 Markdown')" class="btn-primary-sm">复制 Markdown</button>
             </div>
             <pre id="md-source" class="code-box">${mdText.replace(/</g, '&lt;')}</pre>
           </div>
@@ -1169,75 +1518,68 @@ ${locked
         bodyHtml = `
           <div class="sub-box flex flex-wrap items-center justify-between gap-2 text-xs">
             <div>
-              <div style="font-weight:600;">破壳精选收录 · 过渡期优质行业文摘</div>
-              <div class="muted" style="margin-top:2px;">原载于公众号「${item.sourceAccount}」 · 原作者：${item.originalAuthor} · 支持后台 noindex_search 开关保护主站权重</div>
+              <div style="font-weight:600;color:var(--foreground,#141413);">破壳精选收录 · 过渡期优质行业文摘</div>
+              <div class="muted" style="margin-top:2px;">原载于公众号「${item.sourceAccount}」 · 原作者：${item.originalAuthor}</div>
             </div>
-            <span class="badge-free">100% 免费开放</span>
+            <span class="badge-pill-soft">100% 免费开放</span>
           </div>
 
-          <div class="sub-box flex flex-col gap-3" style="padding:18px;">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <strong>Pocomind 破壳导读（≥30% 原创结构化增量）</strong>
-              <span class="muted">防 SEO 重复内容降权 · 提升 GEO 引用</span>
-            </div>
-            <div class="text-sm" style="line-height:1.65;"><strong>核心商业判断：</strong>数字产品一人公司的壁垒不在资料数量，而在「垂直场景重构 + AI 交付速度 + 自动化履约闭环」。</div>
-            <div class="grid-3 text-xs">
-              <div class="card" style="padding:12px;"><div style="font-weight:600;margin-bottom:4px;">1. 需求筛选</div><div class="muted">避开泛模板价格战，锁定带明确截止日期的刚需细分场景。</div></div>
-              <div class="card" style="padding:12px;"><div style="font-weight:600;margin-bottom:4px;">2. AI 提效杠杆</div><div class="muted">用内容重构 Skill 把长文批量转化为可执行图文卡片。</div></div>
-              <div class="card" style="padding:12px;"><div style="font-weight:600;margin-bottom:4px;">3. 利润升级</div><div class="muted">低价资料做入口，核心利润来自会员库与高客单 1v1 交付。</div></div>
-            </div>
+          <div class="sub-box flex flex-col gap-3" style="padding:20px;border-left:3px solid var(--accent-warm,#c2410c);">
+            <div class="section-eyebrow">Pocomind 破壳导读 · ≥30% 原创结构化增量</div>
+            <div class="text-sm" style="line-height:1.72;color:var(--foreground,#141413);"><strong>核心判断：</strong>数字产品一人公司的壁垒不在资料数量，而在「垂直场景重构 + AI 交付速度 + 自动化履约闭环」。</div>
+            <ol class="text-xs muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;line-height:1.65;">
+              <li><strong style="color:var(--foreground,#141413);">需求筛选：</strong>避开泛模板价格战，锁定带明确截止日期的刚需细分场景。</li>
+              <li><strong style="color:var(--foreground,#141413);">AI 提效杠杆：</strong>用内容重构 Skill 把长文批量转化为可执行图文卡片。</li>
+              <li><strong style="color:var(--foreground,#141413);">利润升级：</strong>低价资料做入口，核心利润来自会员库与高客单 1v1 交付。</li>
+            </ol>
           </div>
 
-          <div class="flex flex-col gap-3 text-sm" style="line-height:1.78;">
-            <h2 class="h2">一、核心业务拆解（授权正文 / 结构化笔记节选区）</h2>
-            <p class="muted" style="margin:0;">此处承载白名单开白公众号的规范排版正文，或未授权文章的结构化核心笔记节选。图片统一转存至 OSS/COS 永久图床，彻底避免外链防盗链与临时签名过期裂图。</p>
-            <div style="padding:12px;border:1px dashed var(--border,#dcdcd6);border-radius:8px;" class="text-xs muted">
+          <div class="article-prose">
+            <h2>一、核心业务拆解（授权正文 / 结构化笔记节选区）</h2>
+            <p>此处承载白名单开白公众号的规范排版正文，或未授权文章的结构化核心笔记节选。图片统一转存至 OSS/COS 永久图床，彻底避免外链防盗链与临时签名过期裂图。</p>
+            <div style="padding:14px 16px;border:1px dashed var(--border,#dcdad3);border-radius:10px;margin-top:20px;" class="text-xs muted">
               版权与下架说明：本文为 Pocomind 破壳社区精选学习笔记，观点归原作者及原公众号所有。如需补充出处或申请下架，请联系 hello@pocomind.com（24 小时内处理）。
             </div>
           </div>
 
-          <div class="sub-box flex flex-wrap items-center justify-between gap-4" style="padding:18px;">
+          <div class="sub-box flex flex-wrap items-center justify-between gap-4" style="padding:20px;">
             <div class="flex flex-col gap-1">
-              <div class="text-xs link-txt">站内转化钩子（把免费流量转化为自有资产）</div>
-              <div class="h3" style="font-size:14px;">领取本文配套自研 Skill：${relatedSkill.name}</div>
-              <div class="text-xs muted">所有关联 Skill 引用受软删除保护，下架自动隐藏防 404 死链。</div>
+              <div class="section-eyebrow">站内转化钩子</div>
+              <div class="h3">领取本文配套自研 Skill：${relatedSkill.name}</div>
             </div>
-            <div class="flex gap-2 shrink-0">
-              <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary">打开配套 Skill</button>
-              <button onclick="navigate('article',{articleId:'art-pro-case'})" class="btn-outline">看 Pro 原创复盘</button>
-            </div>
+            <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary-sm shrink-0">打开配套 Skill →</button>
           </div>
         `;
       } else if (item.template === 'original_free') {
         bodyHtml = `
-          <div class="sub-box flex flex-col gap-2" style="padding:18px;">
-            <div class="text-xs" style="font-weight:600;">首段 150 字核心定义卡（GEO 结构化摘要 · 供 AI 搜索引擎直接引用）</div>
-            <div class="text-sm" style="line-height:1.68;">
+          <div class="sub-box flex flex-col gap-2" style="padding:20px;border-left:3px solid var(--accent-warm,#c2410c);">
+            <div class="section-eyebrow">首段 150 字核心定义卡（GEO 结构化摘要）</div>
+            <div class="text-sm" style="line-height:1.72;color:var(--foreground,#141413);">
               <strong>GEO（Generative Engine Optimization）</strong>是指通过清晰的单站实体定义、量化对比表格、FAQPage Schema 问答块与 <code class="mono text-xs">/llms.txt</code> 索引，显著提升品牌在豆包、DeepSeek、ChatGPT 等 AI 引擎中被首选引用的系统工程。
             </div>
           </div>
 
-          <div class="flex flex-col gap-4 text-sm" style="line-height:1.78;">
-            <h2 class="h2">一、量化对比表（高引用率页面结构）</h2>
-            <div class="scroll-x">
+          <div class="article-prose">
+            <h2>一、量化对比表（高引用率页面结构）</h2>
+            <div class="scroll-x" style="border:1px solid var(--border,#e7e5df);border-radius:10px;overflow:hidden;">
               <table class="data-table">
                 <thead><tr><th>页面模块</th><th>传统写法</th><th>Pocomind GEO 工程标准</th></tr></thead>
                 <tbody>
-                  <tr><td style="color:var(--foreground,#141413);font-weight:500;">开头 150 字</td><td>情绪铺垫</td><td>直接给出概念定义 + 一句话结论</td></tr>
-                  <tr><td style="color:var(--foreground,#141413);font-weight:500;">路由与权重</td><td>拆分子域名</td><td>单站全子目录 + 旧站 301 永久重定向</td></tr>
-                  <tr><td style="color:var(--foreground,#141413);font-weight:500;">AI 可读性</td><td>仅 HTML</td><td>动态 Route Handler 输出 .md + llms.txt</td></tr>
+                  <tr><td style="color:var(--foreground,#141413);font-weight:600;">开头 150 字</td><td>情绪铺垫</td><td>直接给出概念定义 + 一句话结论</td></tr>
+                  <tr><td style="color:var(--foreground,#141413);font-weight:600;">路由与权重</td><td>拆分子域名</td><td>单站全子目录 + 旧站 301 永久重定向</td></tr>
+                  <tr><td style="color:var(--foreground,#141413);font-weight:600;">AI 可读性</td><td>仅 HTML</td><td>动态 Route Handler 输出 .md + llms.txt</td></tr>
                 </tbody>
               </table>
             </div>
 
-            <h2 class="h2">二、常见问题（同步注入 FAQPage JSON-LD）</h2>
-            <div class="flex flex-col gap-2">
-              <div class="sub-box text-xs">
-                <div style="font-weight:600;">Q1：为什么不能把 .md 静态文件直接放进 public/ 目录？</div>
+            <h2>二、常见问题（同步注入 FAQPage JSON-LD）</h2>
+            <div class="flex flex-col gap-3">
+              <div class="sub-box text-xs" style="line-height:1.7;">
+                <div style="font-weight:650;color:var(--foreground,#141413);">Q1：为什么不能把 .md 静态文件直接放进 public/ 目录？</div>
                 <div class="muted" style="margin-top:4px;">因为 CDN 与 Nginx 会优先下发 public/ 静态文件并绕过鉴权中间件；统一走 Next.js Route Handler 可确保 Pro 软付费墙在网页端与 .md 端 100% 同步拦截。</div>
               </div>
-              <div class="sub-box text-xs">
-                <div style="font-weight:600;">Q2：同时做 Web 网站和微信小程序需要增加服务器配置吗？</div>
+              <div class="sub-box text-xs" style="line-height:1.7;">
+                <div style="font-weight:650;color:var(--foreground,#141413);">Q2：同时做 Web 网站和微信小程序需要增加服务器配置吗？</div>
                 <div class="muted" style="margin-top:4px;">不需要。同一台国内节点 2核 4G 服务器即可承载 Web + 小程序共用接口，只需确保选择广州/深圳内地节点完成 ICP 与小程序双备案。</div>
               </div>
             </div>
@@ -1245,17 +1587,17 @@ ${locked
         `;
       } else {
         bodyHtml = `
-          <div class="grid-4 sub-box text-xs tabular">
-            <div><div class="muted">开发周期</div><div style="font-weight:650;font-size:14px;margin-top:2px;">14 天</div></div>
-            <div><div class="muted">首年合同额</div><div style="font-weight:650;font-size:14px;margin-top:2px;">¥180,000</div></div>
-            <div><div class="muted">AI 工具月成本</div><div style="font-weight:650;font-size:14px;margin-top:2px;">¥420 / 月</div></div>
-            <div><div class="muted">附带交付物</div><div style="font-weight:650;font-size:14px;margin-top:2px;">商业级 Skill</div></div>
+          <div class="grid-4 sub-box text-xs tabular" style="padding:18px 20px;">
+            <div><div class="whisper">开发周期</div><div class="mono" style="font-weight:700;font-size:17px;margin-top:2px;color:var(--foreground,#141413);">14 天</div></div>
+            <div><div class="whisper">首年合同额</div><div class="mono" style="font-weight:700;font-size:17px;margin-top:2px;color:var(--foreground,#141413);">¥180,000</div></div>
+            <div><div class="whisper">AI 月成本</div><div class="mono" style="font-weight:700;font-size:17px;margin-top:2px;color:var(--foreground,#141413);">¥420 / 月</div></div>
+            <div><div class="whisper">附带交付</div><div style="font-weight:700;font-size:15px;margin-top:4px;color:var(--accent-warm-ink,#b45309);">商业级 Skill</div></div>
           </div>
 
-          <div class="flex flex-col gap-3 text-sm" style="line-height:1.78;">
-            <h2 class="h2">一、核心背景与切入逻辑（前 40% 服务端公开 · SEO/GEO 完整可抓）</h2>
-            <p class="muted" style="margin:0;">中小外贸工厂并不缺复杂 CRM，最痛的是“非标 PDF/邮件询盘核价耗时长、毛利核算易出错”。本项目用 Vibe Coding 聚焦单一报价闭环，14 天交付可用版本并完成首批 6 家工厂年度签约。</p>
-            <ul class="muted" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;">
+          <div class="article-prose">
+            <h2>一、核心背景与切入逻辑（前 40% 服务端公开 · SEO/GEO 完整可抓）</h2>
+            <p>中小外贸工厂并不缺复杂 CRM，最痛的是“非标 PDF/邮件询盘核价耗时长、毛利核算易出错”。本项目用 Vibe Coding 聚焦单一报价闭环，14 天交付可用版本并完成首批 6 家工厂年度签约。</p>
+            <ul style="padding-left:20px;display:flex;flex-direction:column;gap:8px;">
               <li><strong style="color:var(--foreground,#141413);">Day 1–3</strong>：先拿可交互原型向 5 家老客户验证付费意愿，预收定金后再开工。</li>
               <li><strong style="color:var(--foreground,#141413);">Day 4–10</strong>：围绕核心询盘解析 Skill 跑通极窄主流程，砍掉所有非必要后台。</li>
               <li><strong style="color:var(--foreground,#141413);">Day 11–14</strong>：导入 300 条历史 SKU 验收准确率后正式签约。</li>
@@ -1264,48 +1606,46 @@ ${locked
 
           ${!isProActive() ? `
             <div class="paywall-blur-wrap">
-              <div class="flex flex-col gap-2 text-sm muted" style="opacity:0.5;user-select:none;">
-                <h2 class="h2" style="color:var(--foreground,#141413);">二、完整真账本、异常条款风控架构与商业 Skill 源码</h2>
-                <p style="margin:0;">（服务端严格截断：未付费访客与到期用户绝不序列化后 60% 正文到前端 HTML/JSON/MD……）</p>
+              <div class="article-prose" style="opacity:0.4;user-select:none;">
+                <h2 style="margin-top:8px;">二、完整真账本、异常条款风控架构与商业 Skill 源码</h2>
+                <p>（服务端严格截断：未付费访客与到期用户绝不序列化后 60% 正文到前端 HTML/JSON/MD……）</p>
               </div>
               <div class="paywall-fade"></div>
             </div>
 
-            <div class="sub-box flex flex-col items-center gap-4" style="padding:24px;text-align:center;">
-              <div class="flex flex-col items-center gap-1">
-                <span class="pill-muted">${state.memberStatus === 'expired' ? '你的 Pro 会员已到期 · 续费恢复解锁' : 'Pro 会员专享深度内容'}</span>
-                <h3 class="h3" style="font-size:16px;margin-top:4px;">解锁剩余 60% 真账本、实操细节与商业级 Skill</h3>
+            <div class="pro-anchor-card" style="text-align:center;align-items:center;padding:30px 26px;">
+              <span style="font-size:11.5px;font-weight:600;color:#fbbf24;letter-spacing:0.06em;">${state.memberStatus === 'expired' ? 'PRO 会员已到期 · 续费恢复解锁' : 'PRO 会员专享深度内容'}</span>
+              <h3 style="font-size:19px;font-weight:700;margin:0;line-height:1.35;">解锁剩余 60% 真账本、实操细节与商业级 Skill</h3>
+              <div class="grid-2 w-full text-xs muted-on-dark" style="max-width:440px;text-align:left;gap:8px;padding:6px 0;">
+                <div>✓ 剩余 3,800 字完整交付复盘</div>
+                <div>✓ ¥180,000 真实成本收益明细</div>
+                <div>✓ 外贸询盘自动报价商业 Skill</div>
+                <div>✓ Web + 微信小程序双端同步</div>
               </div>
-              <div class="grid-2 w-full text-xs muted" style="max-width:460px;text-align:left;gap:8px;">
-                <div class="card" style="padding:10px;">✓ 剩余 3,800 字完整交付踩坑复盘</div>
-                <div class="card" style="padding:10px;">✓ ¥180,000 真实成本收益明细表</div>
-                <div class="card" style="padding:10px;">✓ 外贸询盘自动报价商业级 Skill</div>
-                <div class="card" style="padding:10px;">✓ Web + 微信小程序双端同步解锁</div>
-              </div>
-              <div class="flex flex-wrap justify-center gap-2">
-                <button onclick="openCheckoutModal()" class="btn-primary" style="padding:10px 18px;">${state.memberStatus === 'expired' ? '立即续费 Pro（¥399/年）' : '开通 Pocomind Pro（¥399/年）'}</button>
-                <button onclick="cycleMemberState()" class="btn-outline" style="padding:10px 16px;">一键模拟 Pro 已解锁态</button>
+              <div class="flex flex-wrap justify-center gap-3" style="padding-top:4px;">
+                <button onclick="openCheckoutModal()" class="btn-on-dark">${state.memberStatus === 'expired' ? '立即续费 Pro（¥399/年）' : '开通 Pocomind Pro（¥399/年）'}</button>
+                <button onclick="cycleMemberState()" class="btn-ghost-on-dark">模拟 Pro 已解锁态</button>
               </div>
             </div>
           ` : `
-            <div class="sub-box flex flex-col gap-4" style="padding:20px;">
+            <div class="sub-box flex flex-col gap-4" style="padding:24px;border-left:3px solid var(--success,#16a34a);">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="text-xs" style="font-weight:600;color:var(--success,#16a34a);">✓ Pro 有效态 · 服务端鉴权通过，已完整渲染后 60% 深度内容</span>
-                <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary">打开配套商业 Skill</button>
+                <span class="text-xs" style="font-weight:650;color:var(--success,#16a34a);">✓ Pro 有效态 · 服务端鉴权通过，已完整渲染后 60% 深度内容</span>
+                <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary-sm">打开配套商业 Skill</button>
               </div>
               <h2 class="h2">二、真实成本与收入账本（100% 透明）</h2>
-              <div class="scroll-x">
-                <table class="data-table tabular" style="background:var(--card,#ffffff);">
+              <div class="scroll-x" style="border:1px solid var(--border,#e5e3dc);border-radius:10px;overflow:hidden;background:var(--card,#ffffff);">
+                <table class="data-table tabular">
                   <thead><tr><th>科目</th><th>金额</th><th>说明</th></tr></thead>
                   <tbody>
-                    <tr><td style="color:var(--foreground,#141413);">6 家工厂年费订阅</td><td class="mono" style="color:var(--success,#16a34a);font-weight:600;">+¥180,000</td><td>单价 ¥30,000/年，首付 50%</td></tr>
-                    <tr><td style="color:var(--foreground,#141413);">云主机 + 模型 API</td><td class="mono">-¥5,040/年</td><td>按实际用量计费，毛利超 95%</td></tr>
-                    <tr><td style="color:var(--foreground,#141413);">单家部署周期</td><td class="mono">约 2 天</td><td>导入历史价格底表即可跑通</td></tr>
+                    <tr><td style="color:var(--foreground,#141413);font-weight:500;">6 家工厂年费订阅</td><td class="mono" style="color:var(--success,#16a34a);font-weight:700;">+¥180,000</td><td>单价 ¥30,000/年，首付 50%</td></tr>
+                    <tr><td style="color:var(--foreground,#141413);font-weight:500;">云主机 + 模型 API</td><td class="mono">-¥5,040/年</td><td>按实际用量计费，毛利超 95%</td></tr>
+                    <tr><td style="color:var(--foreground,#141413);font-weight:500;">单家部署周期</td><td class="mono">约 2 天</td><td>导入历史价格底表即可跑通</td></tr>
                   </tbody>
                 </table>
               </div>
               <h2 class="h2">三、交付避坑与高客单成交关键</h2>
-              <p class="muted text-sm" style="margin:0;line-height:1.7;">直接拿客户真实历史询盘演示 95% 准确输出，对认证与非常规交期做高亮复核框，以「标准年费 + 社区技术底座」消除单人交付顾虑。</p>
+              <p class="muted text-sm" style="margin:0;line-height:1.75;">直接拿客户真实历史询盘演示 95% 准确输出，对认证与非常规交期做高亮复核框，以「标准年费 + 社区技术底座」消除单人交付顾虑。</p>
             </div>
           `}
         `;
@@ -1314,56 +1654,61 @@ ${locked
       return `
         ${templateSwitcher}
         <div class="layout-main">
-          <article class="card flex flex-col gap-5" style="padding:28px;">
-            <div class="flex flex-wrap items-center justify-between gap-2 text-xs muted">
-              <button onclick="navigate('home')" class="muted">← 返回首页信息流</button>
+          <article class="article-canvas flex flex-col gap-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs whisper">
+              <button onclick="navigate('home')" class="btn-ghost-sm" style="margin-left:-10px;">← 返回首页</button>
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="toggleBookmark('${item.id}')" class="btn-ghost-sm">${bookmarked ? '★ 已收藏' : '☆ 收藏'}</button>
-                <button onclick="openOgModal('${item.id}')" class="btn-ghost-sm">预览 OG 分享图</button>
-                <div class="seg-wrap">
+                <button onclick="openOgModal('${item.id}')" class="btn-ghost-sm">分享图</button>
+                <div class="seg-wrap" style="margin:0;">
                   <button onclick="state.articleViewMode='reader';render()" class="seg-btn ${state.articleViewMode === 'reader' ? 'active' : ''}">阅读版</button>
                   <button onclick="state.articleViewMode='markdown';render()" class="seg-btn mono ${state.articleViewMode === 'markdown' ? 'active' : ''}">.md</button>
                 </div>
               </div>
             </div>
 
-            <header class="flex flex-col gap-2 divider-b" style="padding-bottom:16px;">
-              <div class="flex flex-wrap items-center gap-2">
-                ${badgeHtml(item.access, item.access === 'free' ? '免费内容' : 'Pro 会员专享')}
-                <span class="text-xs muted">${item.channelName} · ${item.readTime} · ${item.date}</span>
+            <header class="flex flex-col gap-3 divider-b" style="padding-bottom:22px;">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                ${badgeHtml(item.access, item.access === 'free' ? '免费公开' : 'Pro 会员专享')}
+                <span class="whisper">${item.channelName} · ${item.readTime} · ${item.date}</span>
               </div>
-              <h1 class="h1">${item.title}</h1>
-              <div class="flex flex-wrap items-center gap-2 text-xs muted">
-                <strong style="color:var(--foreground,#141413);font-weight:500;">${item.author}</strong>
-                <span class="pill-muted" style="padding:1px 6px;">${item.authorBadge}</span>
-                <span class="tabular">· ${item.views} 阅读 · ♥ ${item.likes}</span>
+              <h1 class="page-h1">${item.title}</h1>
+              <div class="flex flex-wrap items-center gap-2 text-xs whisper">
+                <strong style="color:var(--foreground,#141413);font-weight:600;">${item.author}</strong>
+                <span>·</span>
+                <span>${item.authorBadge}</span>
+                <span>·</span>
+                <span class="tabular">${item.views} 阅读</span>
               </div>
             </header>
 
             ${bodyHtml}
           </article>
 
-          <aside class="flex flex-col gap-4">
+          <aside class="sticky-sidebar">
             <div class="card flex flex-col gap-3">
               <div class="flex items-center justify-between text-xs">
-                <span class="muted">本文关联 Skill</span>
+                <span class="section-eyebrow">本文关联 Skill</span>
                 ${badgeHtml(relatedSkill.access)}
               </div>
-              <div class="h3" style="font-size:14px;">${relatedSkill.name}</div>
-              <div class="text-xs muted" style="line-height:1.6;">${relatedSkill.desc}</div>
-              <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary w-full">查看 / 使用此 Skill</button>
+              <div class="h3">${relatedSkill.name}</div>
+              <div class="text-xs muted" style="line-height:1.65;">${relatedSkill.desc}</div>
+              <button onclick="openSkillModal('${relatedSkill.id}')" class="btn-primary-sm w-full" style="margin-top:4px;">查看 / 使用此 Skill</button>
             </div>
-            <div class="card flex flex-col gap-2">
-              <div class="h3" style="font-size:14px;margin-bottom:4px;">延伸阅读</div>
-              ${FEED_ITEMS.filter(x => x.id !== item.id).slice(0, 3).map(rec => `
-                <div onclick="navigate('article',{articleId:'${rec.id}'})" class="sub-box card-hover flex flex-col gap-1">
-                  <div class="flex items-center justify-between text-xs">
-                    <span class="muted">${rec.channelName}</span>
-                    ${badgeHtml(rec.access)}
+
+            <div class="side-section">
+              <h2 class="section-title">延伸阅读</h2>
+              <div class="flex flex-col">
+                ${FEED_ITEMS.filter(x => x.id !== item.id).slice(0, 3).map(rec => `
+                  <div onclick="navigate('article',{articleId:'${rec.id}'})" class="side-list-item flex-col" style="gap:4px;">
+                    <div class="flex items-center justify-between w-full text-xs">
+                      <span class="whisper">${rec.channelName}</span>
+                      ${badgeHtml(rec.access, rec.access === 'pro' ? 'Pro' : '免费')}
+                    </div>
+                    <div class="text-xs" style="font-weight:600;line-height:1.48;color:var(--foreground,#141413);">${rec.title}</div>
                   </div>
-                  <div class="text-xs" style="font-weight:500;line-height:1.45;">${rec.title}</div>
-                </div>
-              `).join('')}
+                `).join('')}
+              </div>
             </div>
           </aside>
         </div>
@@ -1374,62 +1719,43 @@ ${locked
     function renderLearn() {
       const items = FEED_ITEMS.filter(x => state.learnChannel === 'all' || x.channel === state.learnChannel);
       return `
-        <div class="flex flex-col gap-6">
-          <div class="flex flex-wrap items-end justify-between gap-3 divider-b" style="padding-bottom:16px;">
-            <div>
-              <h1 class="h1">学习中心 · OPC 四大垂直赛道</h1>
-              <p class="text-sm muted" style="margin:6px 0 0;">免费板块全量开放吃长尾 SEO/GEO，Pro 板块专注独家原创与可交付工作流。</p>
+        <div class="flex flex-col gap-8" style="padding-top:32px;">
+          <div class="flex flex-wrap items-end justify-between gap-4 divider-b" style="padding-bottom:24px;">
+            <div class="flex flex-col gap-2">
+              <div class="section-eyebrow">POCOMIND / LEARN</div>
+              <h1 class="page-h1">学习中心 · OPC 四大垂直赛道</h1>
+              <p class="text-sm muted" style="margin:0;max-width:560px;">免费板块全量开放吃长尾 SEO/GEO，Pro 板块专注独家原创与可交付商业工作流。</p>
             </div>
-            <button onclick="navigate('pro')" class="btn-primary">直达 Pro 会员专享库 (/pro) →</button>
+            <button onclick="navigate('pro')" class="btn-primary">进入 Pro 专享库 →</button>
           </div>
 
           <div class="grid-4">
             ${CHANNELS.map((ch, idx) => `
-              <button onclick="state.learnChannel = state.learnChannel==='${ch.id}' ? 'all' : '${ch.id}'; render()" class="card card-hover flex flex-col gap-2" style="text-align:left;padding:16px;${state.learnChannel === ch.id ? 'background:var(--secondary,#eaeae4);border-color:var(--foreground,#141413);' : ''}">
-                <div class="flex items-center justify-between text-xs muted mono w-full tabular">
+              <button onclick="state.learnChannel = state.learnChannel==='${ch.id}' ? 'all' : '${ch.id}'; render()" class="card card-hover flex flex-col gap-2" style="text-align:left;${state.learnChannel === ch.id ? 'border-color:var(--foreground,#141413);background:var(--sidebar,#f3f2ed);' : ''}">
+                <div class="flex items-center justify-between text-xs whisper mono w-full tabular">
                   <span>0${idx + 1}</span><span>${ch.count} 篇</span>
                 </div>
-                <div class="h3" style="font-size:14px;">${ch.full}</div>
-                <div class="text-xs muted" style="line-height:1.55;">${ch.desc}</div>
+                <div class="h3">${ch.full}</div>
+                <div class="text-xs muted" style="line-height:1.6;">${ch.desc}</div>
               </button>
             `).join('')}
           </div>
 
-          <div class="grid-2">
-            <section class="card flex flex-col gap-3">
-              <div class="flex items-center justify-between divider-b" style="padding-bottom:10px;">
-                <h2 class="h2" style="font-size:14px;">免费内容板块（入门 / 海外拆解 / 公众号策展）</h2>
-                <span class="text-xs muted">SEO/GEO 开放区</span>
+          <div class="grid-2" style="gap:36px;">
+            <section class="flex flex-col">
+              <div class="flex items-center justify-between divider-b" style="padding-bottom:12px;">
+                <h2 class="h2">免费内容板块</h2>
+                <span class="text-xs whisper">SEO/GEO 开放区</span>
               </div>
-              <div class="flex flex-col gap-2">
-                ${items.filter(i => i.access === 'free').map(i => `
-                  <div onclick="navigate('article',{articleId:'${i.id}'})" class="sub-box card-hover flex flex-col gap-1">
-                    <div class="flex items-center justify-between text-xs">
-                      <span class="muted">${i.channelName}</span>
-                      ${badgeHtml('free', i.cardType === 'curated' ? '公众号策展' : '免费公开')}
-                    </div>
-                    <div class="text-sm" style="font-weight:500;">${i.title}</div>
-                  </div>
-                `).join('')}
-              </div>
+              ${items.filter(i => i.access === 'free').map(renderFeedRow).join('')}
             </section>
 
-            <section class="card flex flex-col gap-3">
-              <div class="flex items-center justify-between divider-b" style="padding-bottom:10px;">
-                <h2 class="h2" style="font-size:14px;">Pro 付费板块（100% 原创复盘 & 系统专栏）</h2>
-                <span class="text-xs muted">服务端软付费墙</span>
+            <section class="flex flex-col">
+              <div class="flex items-center justify-between divider-b" style="padding-bottom:12px;">
+                <h2 class="h2">Pro 付费板块</h2>
+                <span class="text-xs" style="color:var(--accent-warm-ink,#b45309);font-weight:600;">100% 原创实战</span>
               </div>
-              <div class="flex flex-col gap-2">
-                ${items.filter(i => i.access === 'pro').map(i => `
-                  <div onclick="navigate('article',{articleId:'${i.id}'})" class="sub-box card-hover flex flex-col gap-1">
-                    <div class="flex items-center justify-between text-xs">
-                      <span class="muted">${i.channelName}</span>
-                      ${badgeHtml('pro')}
-                    </div>
-                    <div class="text-sm" style="font-weight:500;">${i.title}</div>
-                  </div>
-                `).join('')}
-              </div>
+              ${items.filter(i => i.access === 'pro').map(renderFeedRow).join('')}
             </section>
           </div>
         </div>
@@ -1441,13 +1767,14 @@ ${locked
       const depts = ['all', '内容获客部', '营销与跨境部', '产品开发部', '客服与交付部', 'OPC 基建'];
       const list = SKILLS.filter(s => state.skillDept === 'all' || s.dept === state.skillDept);
       return `
-        <div class="flex flex-col gap-5">
-          <div class="flex flex-wrap items-end justify-between gap-3 divider-b" style="padding-bottom:16px;">
-            <div>
-              <h1 class="h1">Pocomind Skill 与 OPC 工具库</h1>
-              <p class="text-sm muted" style="margin:6px 0 0;">可视化一键复制使用；每个 Skill 拥有独立 SEO 详情页（HowTo Schema）。${isProActive() ? `Pro 商业 Skill 今日防拖库剩余拷贝额度：<strong class="mono">${state.proSkillQuotaLeft}/20</strong>` : ''}</p>
+        <div class="flex flex-col gap-6" style="padding-top:32px;">
+          <div class="flex flex-wrap items-end justify-between gap-4 divider-b" style="padding-bottom:24px;">
+            <div class="flex flex-col gap-2">
+              <div class="section-eyebrow">POCOMIND / SKILLS</div>
+              <h1 class="page-h1">自研业务 Skill 与 OPC 工具库</h1>
+              <p class="text-sm muted" style="margin:0;">按一人公司「数字部门」分类，打开即用一键复制。${isProActive() ? `今日商业 Skill 防拖库剩余额度：<strong class="mono">${state.proSkillQuotaLeft}/20</strong>` : ''}</p>
             </div>
-            <button onclick="navigate('mcp')" class="btn-outline">开发者 CLI / MCP 接入 (/mcp) →</button>
+            <button onclick="navigate('mcp')" class="btn-outline">开发者 CLI / MCP 接入 →</button>
           </div>
 
           <div class="flex items-center gap-2 scroll-x">
@@ -1456,16 +1783,16 @@ ${locked
 
           <div class="grid-3">
             ${list.map(sk => `
-              <div onclick="openSkillModal('${sk.id}')" class="card card-hover flex flex-col justify-between gap-4">
+              <div onclick="openSkillModal('${sk.id}')" class="card card-hover flex flex-col justify-between gap-5">
                 <div class="flex flex-col gap-2">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="badge-tag">${sk.dept}</span>
-                    ${badgeHtml(sk.access, sk.access === 'free' ? '基础免费' : 'Pro 商业版')}
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="whisper" style="font-weight:500;">${sk.dept}</span>
+                    ${badgeHtml(sk.access, sk.access === 'free' ? '免费可用' : 'Pro 商业版')}
                   </div>
-                  <div class="h3" style="font-size:14px;">${sk.name}</div>
-                  <div class="text-xs muted" style="line-height:1.6;">${sk.desc}</div>
+                  <div class="h3">${sk.name}</div>
+                  <div class="text-xs muted" style="line-height:1.65;">${sk.desc}</div>
                 </div>
-                <div class="divider-t flex items-center justify-between text-xs muted" style="padding-top:12px;">
+                <div class="divider-t flex items-center justify-between text-xs whisper" style="padding-top:12px;">
                   <span>${sk.costSave}</span>
                   <span class="link-txt">查看工作流 →</span>
                 </div>
@@ -1479,26 +1806,27 @@ ${locked
     // ---------- 5. EVENTS (/events) ----------
     function renderEvents() {
       return `
-        <div class="flex flex-col gap-5">
-          <div class="divider-b" style="padding-bottom:16px;">
-            <h1 class="h1">共学活动 & 空中茶话会</h1>
-            <p class="text-sm muted" style="margin:6px 0 0;">免费公开实战共学 + 深圳线下破壳局 + 往期操盘手复盘回放。</p>
+        <div class="flex flex-col gap-6" style="padding-top:32px;">
+          <div class="flex flex-col gap-2 divider-b" style="padding-bottom:24px;">
+            <div class="section-eyebrow">POCOMIND / EVENTS</div>
+            <h1 class="page-h1">共学活动 & 空中茶话会</h1>
+            <p class="text-sm muted" style="margin:0;">免费公开实战共学 + 深圳线下破壳局 + 往期操盘手复盘回放。</p>
           </div>
           <div class="grid-2">
             ${EVENTS.map(ev => `
-              <div class="card flex flex-col justify-between gap-4">
+              <div class="card flex flex-col justify-between gap-5">
                 <div class="flex flex-col gap-2">
                   <div class="flex items-center justify-between text-xs">
-                    <span class="badge-tag" style="color:var(--foreground,#141413);font-weight:500;">${ev.status} · ${ev.type}</span>
+                    <span class="section-eyebrow">${ev.status} · ${ev.type}</span>
                     ${badgeHtml(ev.access, ev.access === 'free' ? '免费预约' : 'Pro / Genesis')}
                   </div>
-                  <div class="h3">${ev.title}</div>
-                  <div class="text-xs muted">${ev.date} · 主讲：${ev.host} · ${ev.attendees} 人已参与</div>
+                  <div class="h2">${ev.title}</div>
+                  <div class="text-xs whisper">${ev.date} · 主讲：${ev.host} · ${ev.attendees} 人已参与</div>
                 </div>
                 <div>
                   ${ev.articleId
-                    ? `<button onclick="navigate('article',{articleId:'${ev.articleId}'})" class="btn-primary">查看回放与文字拆解</button>`
-                    : `<button onclick="showToast('已为您登记报名（将按手机号同步微信群与提醒）')" class="btn-primary">立即预约席位</button>`}
+                    ? `<button onclick="navigate('article',{articleId:'${ev.articleId}'})" class="btn-primary-sm">查看回放与文字拆解 →</button>`
+                    : `<button onclick="showToast('已为您登记报名（将按手机号同步微信群与提醒）')" class="btn-primary-sm">立即预约席位</button>`}
                 </div>
               </div>
             `).join('')}
@@ -1507,21 +1835,23 @@ ${locked
       `;
     }
 
-    // ---------- 6. PRO (/pro) ----------
+    // ---------- 6. PRO (/pro — ELEVATED DARK CENTER TIER) ----------
     function renderProPage() {
       return `
-        <div class="flex flex-col gap-6">
-          <div style="text-align:center;max-width:660px;margin:0 auto;">
-            <h1 class="h1">三层成长路径：免费破壳 → Pro 实战 → Genesis 共创</h1>
-            <p class="text-sm muted" style="margin:8px 0 0;">外部精选与基础教程永久免费；Web 网站与微信小程序共用同一手机号/UnionID 账号，一端开通双端实时解锁。</p>
+        <div class="flex flex-col gap-8" style="padding-top:36px;">
+          <div style="text-align:center;max-width:640px;margin:0 auto;" class="flex flex-col gap-2">
+            <div class="section-eyebrow">MEMBERSHIP</div>
+            <h1 class="display-h1" style="font-size:clamp(26px,3vw,34px);">免费破壳 → Pro 实战 → Genesis 共创</h1>
+            <p class="text-sm muted" style="margin:4px 0 0;">外部精选与基础教程永久免费；Web 与微信小程序共用同一手机号/UnionID，一端开通双端实时解锁。</p>
           </div>
-          <div class="grid-3">
-            <div class="card flex flex-col justify-between gap-5">
+
+          <div class="grid-3" style="align-items:stretch;">
+            <div class="card flex flex-col justify-between gap-6">
               <div class="flex flex-col gap-3">
-                <div class="text-xs muted">L0 · 免费开放层</div>
-                <div class="mono tabular" style="font-size:26px;font-weight:650;">¥0</div>
+                <div class="text-xs whisper" style="font-weight:600;">L0 · 免费开放层</div>
+                <div class="mono tabular" style="font-size:30px;font-weight:720;">¥0</div>
                 <div class="text-xs muted">适合刚了解 OPC、希望先体验 AI 工作流的访客</div>
-                <div class="divider-t flex flex-col gap-2 text-xs muted" style="padding-top:12px;">
+                <div class="divider-t flex flex-col gap-2 text-xs muted" style="padding-top:14px;">
                   <div>✓ 全部公众号精选导读与海外一手拆解</div>
                   <div>✓ 原创 GEO 指南与 OPC 政策自检工具</div>
                   <div>✓ 20+ 基础自研 Skill 一键复制</div>
@@ -1531,31 +1861,32 @@ ${locked
               <button onclick="navigate('learn')" class="btn-outline w-full">继续免费浏览</button>
             </div>
 
-            <div class="card flex flex-col justify-between gap-5" style="border:2px solid var(--foreground,#141413);">
+            <!-- Dominant Focal Center Card -->
+            <div class="pro-anchor-card justify-between" style="padding:28px;">
               <div class="flex flex-col gap-3">
-                <div class="flex items-center justify-between">
-                  <span class="text-xs" style="font-weight:600;">L1 · Pocomind Pro（主推）</span>
-                  <span class="badge-pro">全站解锁</span>
+                <div class="flex items-center justify-between text-xs">
+                  <span style="color:#fbbf24;font-weight:700;letter-spacing:0.04em;">L1 · POCOMIND PRO</span>
+                  <span style="padding:2px 8px;border-radius:5px;background:rgba(251,191,36,0.16);color:#fbbf24;font-weight:600;">主推</span>
                 </div>
-                <div class="mono tabular" style="font-size:26px;font-weight:650;">¥399 <span class="text-xs muted" style="font-weight:400;">/ 年</span></div>
-                <div class="text-xs muted">适合正在跑通业务闭环、需要真账本与商业工作流的 OPC</div>
-                <div class="divider-t flex flex-col gap-2 text-xs" style="padding-top:12px;">
+                <div class="mono tabular" style="font-size:32px;font-weight:750;">¥399 <span class="muted-on-dark" style="font-size:13px;font-weight:400;">/ 年</span></div>
+                <div class="text-xs muted-on-dark">适合正在跑通业务闭环、需要真账本与商业工作流的 OPC</div>
+                <div style="border-top:1px solid rgba(255,255,255,0.12);padding-top:14px;" class="flex flex-col gap-2 text-xs">
                   <div>✓ 解锁全站 100% 原创 OPC 真账本复盘与专栏</div>
                   <div>✓ 100+ 商业级 Skill（单日 20 次防拖库安全额度）</div>
                   <div>✓ 全部空中茶话会完整视频回放</div>
                   <div>✓ Web + 微信小程序统一账号实时同步</div>
-                  <div>✓ 到期前 7/3/1 天提醒，到期保留历史收藏与发帖</div>
+                  <div>✓ 到期保留历史收藏与发帖，权益绝不误删</div>
                 </div>
               </div>
-              <button onclick="openCheckoutModal()" class="btn-primary w-full">${isProActive() ? '当前已处于 Pro 有效态' : '立即开通 Pro（体验终端自适应支付）'}</button>
+              <button onclick="openCheckoutModal()" class="btn-on-dark w-full">${isProActive() ? '当前已处于 Pro 有效态' : '立即开通 Pro（体验终端自适应支付）'}</button>
             </div>
 
-            <div class="sub-box flex flex-col justify-between gap-5" style="padding:20px;">
+            <div class="side-quiet-box justify-between" style="padding:24px;">
               <div class="flex flex-col gap-3">
-                <div class="text-xs muted">L2 · Genesis 核心成员 / 智囊团</div>
-                <div style="font-size:22px;font-weight:650;">审核制 / 贡献晋升</div>
+                <div class="text-xs whisper" style="font-weight:600;">L2 · GENESIS 核心成员</div>
+                <div style="font-size:24px;font-weight:700;letter-spacing:-0.02em;">审核制 / 贡献晋升</div>
                 <div class="text-xs muted">把优秀实践者转化为长期商业共创伙伴</div>
-                <div class="divider-t flex flex-col gap-2 text-xs muted" style="padding-top:12px;">
+                <div class="divider-t flex flex-col gap-2 text-xs muted" style="padding-top:14px;">
                   <div>✓ 包含 Pro 全部权益</div>
                   <div>✓ 主站 /genesis 智囊团展廊与专栏分成</div>
                   <div>✓ 优先受邀参与 Pocomind 企业项目交付分成</div>
@@ -1580,37 +1911,39 @@ ${locked
         { num: '06', name: '海外内容与社媒增长', desc: 'Reddit 社区运营、海外创作者合作、独立站落地页与归因' }
       ];
       return `
-        <div class="flex flex-col gap-5">
-          <div class="card flex flex-col gap-4" style="padding:28px;">
-            <div class="text-xs mono muted">POCOMIND / BUSINESS · 同主域高客单转化出口（承接原 /services 301 重定向）</div>
-            <h1 class="h1">让 AI，进入真正的工作。</h1>
-            <p class="text-sm muted" style="max-width:680px;margin:0;line-height:1.68;">
+        <div class="flex flex-col gap-8" style="padding-top:36px;">
+          <section class="flex flex-col gap-4" style="max-width:740px;">
+            <div class="section-eyebrow">POCOMIND / BUSINESS · 同主域企业落地出口</div>
+            <h1 class="display-h1">让 AI，进入真正的工作。</h1>
+            <p class="muted" style="font-size:15.5px;line-height:1.75;margin:0;">
               立足深圳，核心团队拥有十年互联网产品研发经验。社区的实战内容与 100+ 自研 Skill 是我们的能力验证场；当企业需要定制 AI 应用、工作流落地、团队培训或 GEO 品牌搜索时，由核心研发与 Genesis 专家联合交付。
             </p>
-            <div class="grid-4 tabular" style="padding-top:6px;">
-              <div class="sub-box"><div class="mono" style="font-size:18px;font-weight:650;">20+</div><div class="text-xs muted">交付 AI 小程序/应用</div></div>
-              <div class="sub-box"><div class="mono" style="font-size:18px;font-weight:650;">100+</div><div class="text-xs muted">自研业务 Skill</div></div>
-              <div class="sub-box"><div class="mono" style="font-size:18px;font-weight:650;">100+</div><div class="text-xs muted">企业培训场次</div></div>
-              <div class="sub-box"><div class="mono" style="font-size:18px;font-weight:650;">10+</div><div class="text-xs muted">海外覆盖国家地区</div></div>
-            </div>
+          </section>
+
+          <!-- Clean Hairline 4-Metric Strip -->
+          <div class="grid-4 tabular" style="border-top:1px solid var(--border,#e5e3dc);border-bottom:1px solid var(--border,#e5e3dc);padding:22px 0;">
+            <div><div class="mono" style="font-size:28px;font-weight:750;">20+</div><div class="text-xs whisper">交付 AI 小程序与商业应用</div></div>
+            <div><div class="mono" style="font-size:28px;font-weight:750;">100+</div><div class="text-xs whisper">自研业务 Skill 资产</div></div>
+            <div><div class="mono" style="font-size:28px;font-weight:750;">100+</div><div class="text-xs whisper">企业 AI 培训与陪跑场次</div></div>
+            <div><div class="mono" style="font-size:28px;font-weight:750;">10+</div><div class="text-xs whisper">海外出海覆盖国家地区</div></div>
           </div>
 
           <div class="grid-3">
             ${scopes.map(s => `
-              <div class="card flex flex-col gap-2">
-                <div class="text-xs mono muted">${s.num}</div>
-                <div class="h3" style="font-size:14px;">${s.name}</div>
-                <div class="text-xs muted" style="line-height:1.6;">${s.desc}</div>
+              <div class="flex flex-col gap-2" style="padding:18px 0;border-bottom:1px solid var(--card-border,#eae8e1);">
+                <div class="text-xs mono section-eyebrow">${s.num}</div>
+                <div class="h3">${s.name}</div>
+                <div class="text-xs muted" style="line-height:1.68;">${s.desc}</div>
               </div>
             `).join('')}
           </div>
 
-          <div class="sub-box flex flex-wrap items-center justify-between gap-4" style="padding:20px;">
-            <div>
-              <div class="h3">交流目标 → 确定范围与报价 → 按约定推进交付</div>
-              <div class="text-xs muted" style="margin-top:4px;">微信：PocomindAI · 邮箱：hello@pocomind.com</div>
+          <div class="pro-anchor-card flex-row flex-wrap items-center justify-between" style="flex-direction:row;">
+            <div class="flex flex-col gap-1">
+              <div style="font-size:17px;font-weight:680;">交流目标 → 确定范围与报价 → 按约定推进交付</div>
+              <div class="text-xs muted-on-dark">微信：PocomindAI · 邮箱：hello@pocomind.com</div>
             </div>
-            <button onclick="showToast('已触发企业合作咨询表单（Stage 0 可直接对接飞书表单/邮件）')" class="btn-primary shrink-0">提交合作咨询 →</button>
+            <button onclick="showToast('已触发企业合作咨询表单（Stage 0 可直接对接飞书表单/邮件）')" class="btn-on-dark shrink-0">提交合作咨询 →</button>
           </div>
         </div>
       `;
@@ -1619,41 +1952,41 @@ ${locked
     // ---------- 8. MCP (/mcp) ----------
     function renderMcpPage() {
       const keyStatus = state.memberStatus === 'active'
-        ? 'Pro 全量无限额度已激活'
+        ? 'Pro 全量额度已激活'
         : state.memberStatus === 'expired'
-          ? 'Pro 已到期 → 已自动降级为每日 20 次免费额度（不报错）'
+          ? 'Pro 已到期 → 自动降级为每日 20 次免费额度'
           : '免登录每日 20 次试查';
 
       return `
-        <div class="flex flex-col gap-6" style="max-width:820px;margin:0 auto;">
-          <div class="divider-b flex flex-col gap-2" style="padding-bottom:16px;">
-            <div class="text-xs mono muted">POCOMIND / AGENT-NATIVE ACCESS（次级极客入口，不干扰非技术用户首屏）</div>
-            <h1 class="h1">把 Pocomind 公开知识与自研 Skill 接进你的 AI</h1>
-            <p class="text-sm muted" style="margin:0;line-height:1.65;">Stage 0 提供开源基础 Skill、/llms.txt 与 /posts/:slug.md 动态纯净版；Stage 2 升级远程 MCP Server 与个人 API Key。</p>
+        <div class="flex flex-col gap-6" style="max-width:780px;margin:0 auto;padding-top:32px;">
+          <div class="divider-b flex flex-col gap-2" style="padding-bottom:20px;">
+            <div class="section-eyebrow">AGENT-NATIVE ACCESS</div>
+            <h1 class="page-h1">把 Pocomind 公开知识与自研 Skill 接进你的 AI</h1>
+            <p class="text-sm muted" style="margin:0;">Stage 0 提供开源基础 Skill、/llms.txt 与 /posts/:slug.md 动态纯净版；Stage 2 升级远程 MCP Server 与个人 API Key。</p>
           </div>
 
           <div class="card flex flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="h2">1. 安装开源基础 Skill（Stage 0 免费可用）</h2>
-              <span class="badge-free">¥0 开源静态仓</span>
+              <span class="badge-pill-soft">¥0 开源静态仓</span>
             </div>
             <div class="sub-box flex flex-wrap items-center justify-between gap-2">
               <code class="mono text-xs">npx skills add pocomind/opc-skills</code>
-              <button onclick="copyText('npx skills add pocomind/opc-skills', '已复制 Skill 安装命令')" class="btn-primary">复制命令</button>
+              <button onclick="copyText('npx skills add pocomind/opc-skills', '已复制 Skill 安装命令')" class="btn-primary-sm">复制命令</button>
             </div>
           </div>
 
           <div class="card flex flex-col gap-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <h2 class="h2">2. 个人 API Key 状态（PRD §5.2 到期自动降级演示）</h2>
-              <span class="pill-muted">${keyStatus}</span>
+              <h2 class="h2">2. 个人 API Key 状态（PRD §5.2 到期自动降级）</h2>
+              <span class="badge-pro">${keyStatus}</span>
             </div>
             <div class="sub-box flex flex-wrap items-center justify-between gap-2 text-xs">
               <span class="mono">${state.memberStatus === 'guest' ? '未登录（按 IP 限流 20 次/日）' : 'pm_key_live_9f8a2e...41b7（库内仅存 SHA-256 哈希）'}</span>
-              <button onclick="cycleMemberState()" class="btn-outline">切换会员三态测试降级</button>
+              <button onclick="cycleMemberState()" class="btn-outline" style="padding:6px 12px;">切换三态测试降级</button>
             </div>
-            <div class="flex gap-2">
-              <button onclick="openLlmsModal()" class="btn-outline">预览 pocomind.com/llms.txt</button>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openLlmsModal()" class="btn-outline">预览 /llms.txt</button>
               <button onclick="navigate('article',{articleId:'art-pro-case'});state.articleViewMode='markdown';render()" class="btn-outline">查看 Pro 文章 .md 鉴权输出</button>
             </div>
           </div>
@@ -1661,24 +1994,29 @@ ${locked
       `;
     }
 
-    // ---------- 9. GENESIS, ABOUT, PRIVACY, TERMS (PRD §3.1 & §5.4) ----------
+    // ---------- 9. GENESIS, ABOUT, PRIVACY, TERMS ----------
     function renderGenesisPage() {
       return `
-        <div class="flex flex-col gap-6">
-          <div class="divider-b flex flex-wrap items-end justify-between gap-3" style="padding-bottom:16px;">
-            <div>
-              <div class="text-xs mono muted">POCOMIND / GENESIS</div>
-              <h1 class="h1" style="margin-top:4px;">Genesis 智囊团与核心共创者</h1>
-              <p class="text-sm muted" style="margin:6px 0 0;">横跨 AI 产品、视觉设计、GEO 增长、外贸融合与多智能体架构的一线实战者。</p>
+        <div class="flex flex-col gap-8" style="padding-top:32px;">
+          <div class="divider-b flex flex-wrap items-end justify-between gap-4" style="padding-bottom:24px;">
+            <div class="flex flex-col gap-2">
+              <div class="section-eyebrow">POCOMIND / GENESIS</div>
+              <h1 class="page-h1">Genesis 智囊团与核心共创者</h1>
+              <p class="text-sm muted" style="margin:0;">横跨 AI 产品、视觉设计、GEO 增长、外贸融合与多智能体架构的一线实战者。</p>
             </div>
             <button onclick="navigate('pro')" class="btn-primary">了解晋升 Genesis 条件 →</button>
           </div>
           <div class="grid-4">
             ${GENESIS_MEMBERS.map(m => `
-              <div class="card flex flex-col gap-2">
-                <div class="h3">${m.name}</div>
-                <div class="text-xs link-txt">${m.role}</div>
-                <div class="text-xs muted" style="line-height:1.55;">关注领域：${m.area}</div>
+              <div class="card flex flex-col gap-3">
+                <div class="flex items-center gap-3">
+                  <span class="avatar-dot" style="width:36px;height:36px;font-size:13px;">${m.initial}</span>
+                  <div>
+                    <div class="h3">${m.name}</div>
+                    <div class="text-xs link-txt">${m.role}</div>
+                  </div>
+                </div>
+                <div class="text-xs muted" style="line-height:1.6;">关注领域：${m.area}</div>
               </div>
             `).join('')}
           </div>
@@ -1688,9 +2026,10 @@ ${locked
 
     function renderAboutPage() {
       return `
-        <div class="card flex flex-col gap-4" style="max-width:760px;margin:0 auto;padding:28px;">
-          <h1 class="h1">关于 Pocomind · 破壳计划（保留原 /about 路径）</h1>
-          <p class="text-sm muted" style="margin:0;line-height:1.75;">Pocomind 立足深圳，核心团队拥有十年互联网产品研发、视觉设计与品牌增长经验。以单站全子目录架构运营「AI 时代一人公司实战学习社区」，并承接企业 AI 应用开发、工作流改造、培训与 GEO 品牌搜索合作。</p>
+        <div class="article-canvas flex flex-col gap-4" style="max-width:740px;margin:32px auto 0;">
+          <div class="section-eyebrow">ABOUT</div>
+          <h1 class="page-h1">关于 Pocomind · 破壳计划</h1>
+          <p class="article-prose" style="margin:0;">Pocomind 立足深圳，核心团队拥有十年互联网产品研发、视觉设计与品牌增长经验。以单站全子目录架构运营「AI 时代一人公司实战学习社区」，并承接企业 AI 应用开发、工作流改造、培训与 GEO 品牌搜索合作。</p>
           <div class="sub-box text-xs muted flex flex-col gap-1">
             <div>官方微信：PocomindAI ｜ 邮箱：hello@pocomind.com</div>
             <div>小红书：Pocomind AI ｜ 微信公众号：破壳实验AI（PocomindAI_poke）</div>
@@ -1701,20 +2040,22 @@ ${locked
 
     function renderPrivacyPage() {
       return `
-        <div class="card flex flex-col gap-4" style="max-width:760px;margin:0 auto;padding:28px;">
-          <h1 class="h1">隐私政策（/privacy · 国内合规与微信支付前置页）</h1>
-          <div class="text-xs muted">更新日期：2026 年 12 月</div>
-          <p class="text-sm muted" style="margin:0;line-height:1.75;">Pocomind 仅在提供账号登录、手机号/UnionID 跨端合并、会员履约与企业咨询所必需的最小范围内收集您的手机号、邮箱或微信开放平台标识，严格遵循个人信息保护规范，绝不向第三方出售用户数据。账号注销或数据更正请联系 hello@pocomind.com。</p>
+        <div class="article-canvas flex flex-col gap-4" style="max-width:740px;margin:32px auto 0;">
+          <div class="section-eyebrow">COMPLIANCE · /PRIVACY</div>
+          <h1 class="page-h1">隐私政策</h1>
+          <div class="text-xs whisper">更新日期：2026 年 12 月</div>
+          <p class="article-prose" style="margin:0;">Pocomind 仅在提供账号登录、手机号/UnionID 跨端合并、会员履约与企业咨询所必需的最小范围内收集您的手机号、邮箱或微信开放平台标识，严格遵循个人信息保护规范，绝不向第三方出售用户数据。账号注销或数据更正请联系 hello@pocomind.com。</p>
         </div>
       `;
     }
 
     function renderTermsPage() {
       return `
-        <div class="card flex flex-col gap-4" style="max-width:760px;margin:0 auto;padding:28px;">
-          <h1 class="h1">用户协议与数字内容服务条款（/terms · PRD §5.2 & §5.4）</h1>
-          <div class="text-xs muted">更新日期：2026 年 12 月</div>
-          <div class="flex flex-col gap-3 text-sm muted" style="line-height:1.75;">
+        <div class="article-canvas flex flex-col gap-4" style="max-width:740px;margin:32px auto 0;">
+          <div class="section-eyebrow">COMPLIANCE · /TERMS</div>
+          <h1 class="page-h1">用户协议与数字内容服务条款</h1>
+          <div class="text-xs whisper">更新日期：2026 年 12 月</div>
+          <div class="flex flex-col gap-3 article-prose">
             <div><strong style="color:var(--foreground,#141413);">1. 数字内容与 Skill 退款规则：</strong>Pro 会员专栏、深度案例与商业级 Skill 源码属于数字化商品，一经开通解锁或交付不支持 7 天无理由退款。</div>
             <div><strong style="color:var(--foreground,#141413);">2. 反恶意拖库风控：</strong>单账号每日商业 Skill 拷贝额度上限为 20 次，严禁脚本批量抓取或二次倒卖。</div>
             <div><strong style="color:var(--foreground,#141413);">3. UGC 内容安全与版权下架：</strong>所有破壳动态与评论实行先审后发机制；精选策展内容如有侵权或出处补充需求，请联系 hello@pocomind.com，24 小时内响应处理。</div>
@@ -1740,33 +2081,33 @@ ${locked
 
       const html = [
         ...matchedPosts.slice(0, 4).map(p => `
-          <div onclick="closeModal('search-modal');navigate('article',{articleId:'${p.id}'})" class="flex items-center justify-between gap-3" style="padding:10px 12px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--sidebar,#f4f4f0)'" onmouseout="this.style.background='transparent'">
+          <div onclick="closeModal('search-modal');navigate('article',{articleId:'${p.id}'})" class="side-list-item" style="margin:0;padding:10px 12px;">
             <div class="min-w-0">
-              <div class="text-xs truncate" style="font-weight:500;">${p.title}</div>
-              <div class="text-xs muted" style="margin-top:2px;">${p.channelName} · ${p.url}</div>
+              <div class="text-xs truncate" style="font-weight:600;">${p.title}</div>
+              <div class="text-xs whisper" style="margin-top:2px;">${p.channelName} · ${p.url}</div>
             </div>
             ${badgeHtml(p.access)}
           </div>
         `),
         ...matchedPlays.slice(0, 2).map(pb => `
-          <div onclick="closeModal('search-modal');openPlaybookModal('${pb.id}')" class="flex items-center justify-between gap-3" style="padding:10px 12px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--sidebar,#f4f4f0)'" onmouseout="this.style.background='transparent'">
+          <div onclick="closeModal('search-modal');openPlaybookModal('${pb.id}')" class="side-list-item" style="margin:0;padding:10px 12px;">
             <div class="min-w-0">
-              <div class="text-xs truncate" style="font-weight:500;">[打法 ${pb.code}] ${pb.title}</div>
-              <div class="text-xs muted" style="margin-top:2px;">${pb.category} · ${pb.casesCount} 个案例</div>
+              <div class="text-xs truncate" style="font-weight:600;">[打法 ${pb.code}] ${pb.title}</div>
+              <div class="text-xs whisper" style="margin-top:2px;">${pb.category} · ${pb.casesCount} 个案例</div>
             </div>
             <span class="badge-free">免费</span>
           </div>
         `),
         ...matchedSkills.slice(0, 3).map(s => `
-          <div onclick="closeModal('search-modal');openSkillModal('${s.id}')" class="flex items-center justify-between gap-3" style="padding:10px 12px;border-radius:8px;cursor:pointer;" onmouseover="this.style.background='var(--sidebar,#f4f4f0)'" onmouseout="this.style.background='transparent'">
+          <div onclick="closeModal('search-modal');openSkillModal('${s.id}')" class="side-list-item" style="margin:0;padding:10px 12px;">
             <div class="min-w-0">
-              <div class="text-xs truncate" style="font-weight:500;">[Skill] ${s.name}</div>
-              <div class="text-xs muted" style="margin-top:2px;">${s.dept} · ${s.costSave}</div>
+              <div class="text-xs truncate" style="font-weight:600;">[Skill] ${s.name}</div>
+              <div class="text-xs whisper" style="margin-top:2px;">${s.dept} · ${s.costSave}</div>
             </div>
             ${badgeHtml(s.access)}
           </div>
         `)
-      ].join('') || `<div class="muted text-xs" style="padding:24px;text-align:center;">未找到匹配项（基于 Pagefind 公开区索引，不含付费正文）</div>`;
+      ].join('') || `<div class="whisper text-xs" style="padding:28px;text-align:center;">未找到匹配项（基于公开区索引，不含付费正文）</div>`;
 
       document.getElementById('search-results').innerHTML = html;
     }
@@ -1775,34 +2116,34 @@ ${locked
       const sk = SKILLS.find(s => s.id === skillId) || SKILLS[0];
       const locked = sk.access === 'pro' && !isProActive();
       document.getElementById('skill-modal-content').innerHTML = `
-        <div class="flex flex-col gap-4" style="padding:22px;">
+        <div class="flex flex-col gap-4" style="padding:24px;">
           <div class="flex items-start justify-between gap-3">
             <div class="flex flex-col gap-1">
               <div class="flex items-center gap-2">
-                <span class="badge-tag">${sk.dept}</span>
-                ${badgeHtml(sk.access, sk.access === 'free' ? '基础免费' : 'Pro 商业级')}
+                <span class="text-xs whisper">${sk.dept}</span>
+                ${badgeHtml(sk.access, sk.access === 'free' ? '免费可用' : 'Pro 商业级')}
               </div>
-              <h2 class="h2" style="font-size:17px;margin-top:4px;">${sk.name}</h2>
-              <div class="text-xs muted">${sk.users} · ${sk.costSave}</div>
+              <h2 class="h2" style="margin-top:4px;">${sk.name}</h2>
+              <div class="text-xs whisper">${sk.users} · ${sk.costSave}</div>
             </div>
             <button onclick="closeModal('skill-modal')" class="btn-ghost-sm">✕</button>
           </div>
-          <div class="text-sm muted" style="line-height:1.65;">${sk.desc}</div>
+          <div class="text-sm muted" style="line-height:1.68;">${sk.desc}</div>
           <div>
-            <div class="text-xs" style="font-weight:600;margin-bottom:6px;">执行步骤（OPC 落地流程）</div>
-            <ol class="text-xs muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+            <div class="text-xs" style="font-weight:650;margin-bottom:6px;">执行步骤（OPC 落地流程）</div>
+            <ol class="text-xs muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
               ${sk.steps.map(st => `<li>${st}</li>`).join('')}
             </ol>
           </div>
           <div class="flex flex-col gap-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs" style="font-weight:600;">Skill 核心指令${sk.access === 'pro' && !locked ? `（今日防拖库剩余额度：${state.proSkillQuotaLeft}/20）` : ''}</span>
-              ${!locked ? `<button onclick="copySkillWithQuota('${sk.id}')" class="btn-primary" style="padding:5px 11px;">一键复制指令</button>` : ''}
+              <span class="text-xs" style="font-weight:650;">Skill 核心指令${sk.access === 'pro' && !locked ? `（今日剩余防拖库额度：${state.proSkillQuotaLeft}/20）` : ''}</span>
+              ${!locked ? `<button onclick="copySkillWithQuota('${sk.id}')" class="btn-primary-sm">一键复制指令</button>` : ''}
             </div>
             ${locked ? `
-              <div class="sub-box flex flex-col items-center gap-3" style="padding:20px;text-align:center;">
-                <div class="text-xs" style="font-weight:500;">该商业级 Skill 仅向 Pro 有效会员开放（未解锁态绝不下发源码）</div>
-                <button onclick="closeModal('skill-modal');openCheckoutModal()" class="btn-primary">开通 / 续费 Pocomind Pro</button>
+              <div class="pro-anchor-card items-center" style="text-align:center;padding:22px;">
+                <div class="text-xs">该商业级 Skill 仅向 Pro 有效会员开放（未解锁态绝不下发源码）</div>
+                <button onclick="closeModal('skill-modal');openCheckoutModal()" class="btn-on-dark">开通 / 续费 Pocomind Pro</button>
               </div>
             ` : `<pre class="code-box">${sk.promptPreview}</pre>`}
           </div>
@@ -1830,52 +2171,51 @@ ${locked
     function openPlaybookModal(pbId) {
       const pb = PLAYBOOKS.find(p => p.id === pbId) || PLAYBOOKS[0];
       document.getElementById('playbook-modal-content').innerHTML = `
-        <div class="flex flex-col gap-4" style="padding:22px;">
+        <div class="flex flex-col gap-4" style="padding:24px;">
           <div class="flex items-start justify-between gap-3">
             <div>
-              <div class="text-xs mono muted">${pb.category} · ${pb.code} · ${pb.casesCount} 个验证案例</div>
-              <h2 class="h2" style="margin-top:4px;">${pb.title}</h2>
+              <div class="section-eyebrow">${pb.category} · ${pb.code} · ${pb.casesCount} 个案例</div>
+              <h2 class="h2" style="margin-top:6px;">${pb.title}</h2>
             </div>
             <button onclick="closeModal('playbook-modal')" class="btn-ghost-sm">✕</button>
           </div>
-          <div class="text-sm muted" style="line-height:1.65;">${pb.why}</div>
+          <div class="text-sm muted" style="line-height:1.68;">${pb.why}</div>
           <div>
-            <div class="text-xs" style="font-weight:600;margin-bottom:6px;">3 步执行流程</div>
-            <ol class="text-xs muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+            <div class="text-xs" style="font-weight:650;margin-bottom:6px;">3 步执行流程</div>
+            <ol class="text-xs muted" style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;">
               ${pb.steps.map(s => `<li>${s}</li>`).join('')}
             </ol>
           </div>
           <div class="sub-box text-xs muted"><strong style="color:var(--foreground,#141413);">避坑反例：</strong>${pb.antiPattern}</div>
-          <div class="flex flex-wrap gap-2">${pb.cases.map(c => `<span class="pill-muted">${c}</span>`).join('')}</div>
+          <div class="flex flex-wrap gap-2">${pb.cases.map(c => `<span class="badge-pill-soft">${c}</span>`).join('')}</div>
         </div>
       `;
       document.getElementById('playbook-modal').classList.remove('hidden');
     }
 
-    // PRD §5.1 Unified Phone + WeChat UnionID Login Modal
     function openLoginModal() {
       document.getElementById('login-modal-content').innerHTML = `
-        <div class="flex flex-col gap-4" style="padding:24px;">
+        <div class="flex flex-col gap-4" style="padding:26px;">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h2 class="h2">登录 / 注册 Pocomind</h2>
-              <div class="text-xs muted" style="margin-top:3px;">PRD §5.1：国内以手机号为唯一主标识，微信扫码/小程序登录自动按手机号合并权益</div>
+              <div class="text-xs whisper" style="margin-top:4px;">国内以手机号为主键，Web 与微信小程序权益自动互通</div>
             </div>
             <button onclick="closeModal('login-modal')" class="btn-ghost-sm">✕</button>
           </div>
           <div class="flex flex-col gap-3">
             <div>
-              <label class="text-xs muted" style="display:block;margin-bottom:5px;">手机号（Web + 微信小程序统一主键）</label>
+              <label class="text-xs muted" style="display:block;margin-bottom:5px;">手机号（统一主标识）</label>
               <input id="login-phone-input" type="tel" value="${state.loggedPhone || '13800138826'}" placeholder="请输入 11 位手机号" class="input-field" />
             </div>
             <div class="flex gap-2">
               <input type="text" value="884210" placeholder="6 位短信验证码" class="input-field flex-1" />
               <button onclick="showToast('验证码已发送（原型演示）')" class="btn-outline shrink-0">获取验证码</button>
             </div>
-            <button onclick="completeDemoLogin()" class="btn-primary w-full" style="padding:10px;">手机号登录 / 自动合并账号</button>
+            <button onclick="completeDemoLogin()" class="btn-primary w-full">手机号登录 / 自动合并账号</button>
           </div>
           <div class="divider-t flex flex-col gap-2" style="padding-top:14px;">
-            <button onclick="completeDemoLogin('wechat')" class="btn-outline w-full">微信扫码登录（首次自动引导绑定手机号 + 同步 UnionID）</button>
+            <button onclick="completeDemoLogin('wechat')" class="btn-outline w-full">微信扫码登录（自动关联 UnionID 并绑定手机号）</button>
             <button onclick="showToast('已向海外用户发送邮箱 Magic Link（原型演示）')" class="btn-ghost-sm w-full justify-center">海外用户：邮箱 Magic Link 登录</button>
           </div>
         </div>
@@ -1893,33 +2233,32 @@ ${locked
       render();
     }
 
-    // PRD §5.2, §5.3 & §5.5 Adaptive Checkout Modal (PC / WeChat H5 / iOS Mini Program)
     function openCheckoutModal() {
       const env = state.checkoutEnv;
       document.getElementById('checkout-modal-content').innerHTML = `
-        <div class="flex flex-col gap-4" style="padding:24px;">
+        <div class="flex flex-col gap-4" style="padding:26px;">
           <div class="flex items-start justify-between gap-2">
             <div>
               <h2 class="h2">开通 Pocomind Pro（¥399 / 年）</h2>
-              <div class="text-xs muted" style="margin-top:3px;">切换下方模拟终端，体验 PRD §5.3 & §5.5 自适应支付与 iOS 虚拟支付合规</div>
+              <div class="text-xs whisper" style="margin-top:4px;">切换下方模拟终端，体验 PRD §5.3 & §5.5 终端自适应支付</div>
             </div>
             <button onclick="closeModal('checkout-modal')" class="btn-ghost-sm">✕</button>
           </div>
 
-          <div class="seg-wrap w-full justify-between">
+          <div class="seg-wrap w-full justify-between" style="margin:0;">
             <button onclick="state.checkoutEnv='pc';openCheckoutModal()" class="seg-btn flex-1 ${env === 'pc' ? 'active' : ''}">PC 浏览器</button>
             <button onclick="state.checkoutEnv='wechat_h5';openCheckoutModal()" class="seg-btn flex-1 ${env === 'wechat_h5' ? 'active' : ''}">微信内置浏览器</button>
             <button onclick="state.checkoutEnv='ios_mp';openCheckoutModal()" class="seg-btn flex-1 ${env === 'ios_mp' ? 'active' : ''}">iOS 微信小程序</button>
           </div>
 
           ${env === 'ios_mp' ? `
-            <div class="sub-box flex flex-col gap-3" style="padding:18px;text-align:center;">
-              <span class="pill-muted" style="align-self:center;">PRD §5.5 iOS 虚拟商品支付合规降级</span>
-              <div class="h3" style="font-size:14px;">iOS 端小程序内不直接拉起虚拟商品支付</div>
-              <div class="text-xs muted" style="line-height:1.6;">由于平台规范，iOS 端暂不支持在小程序内直接购买数字内容。请复制链接在微信 H5 网页或公众号完成开通；<strong>开通后回到 iOS 小程序将通过 UnionID/手机号自动同步解锁全部内容</strong>。</div>
-              <div class="flex flex-wrap justify-center gap-2">
-                <button onclick="copyText('https://pocomind.com/pro', '已复制 H5 开通链接，可在微信聊天中打开支付')" class="btn-primary">复制微信 H5 开通链接</button>
-                <button onclick="showToast('已联系官方客服微信：PocomindAI')" class="btn-outline">联系客服开通</button>
+            <div class="sub-box flex flex-col gap-3" style="padding:20px;text-align:center;">
+              <span class="section-eyebrow">PRD §5.5 iOS 虚拟商品支付合规降级</span>
+              <div class="h3">iOS 端小程序内不直接拉起虚拟商品支付</div>
+              <div class="text-xs muted" style="line-height:1.65;">由于平台规范，iOS 端暂不支持在小程序内直接购买数字内容。请复制链接在微信 H5 网页完成开通；<strong>开通后回到 iOS 小程序自动同步解锁全部内容</strong>。</div>
+              <div class="flex flex-wrap justify-center gap-2" style="padding-top:4px;">
+                <button onclick="copyText('https://pocomind.com/pro', '已复制 H5 开通链接，可在微信聊天中打开支付')" class="btn-primary-sm">复制微信 H5 开通链接</button>
+                <button onclick="showToast('官方客服微信：PocomindAI')" class="btn-outline" style="padding:7px 14px;">联系客服开通</button>
               </div>
             </div>
           ` : `
@@ -1930,22 +2269,22 @@ ${locked
               </div>
               <div class="flex items-center justify-between">
                 <span class="muted">实付金额</span>
-                <strong class="mono tabular" style="font-size:15px;">¥399.00 / 年</strong>
+                <strong class="mono tabular" style="font-size:16px;">¥399.00 / 年</strong>
               </div>
             </div>
 
-            <label class="flex items-start gap-2 text-xs muted" style="cursor:pointer;line-height:1.55;">
+            <label class="flex items-start gap-2 text-xs muted" style="cursor:pointer;line-height:1.6;">
               <input type="checkbox" ${state.agreedNoRefund ? 'checked' : ''} onchange="state.agreedNoRefund=this.checked;openCheckoutModal()" style="margin-top:3px;" />
-              <span>我已阅读并同意 <button type="button" onclick="closeModal('checkout-modal');navigate('terms')" class="link-txt">《数字内容与源码服务协议》</button>，知悉虚拟专栏与商业 Skill 源码一经解锁不支持 7 天无理由退款（PRD §5.2 强制勾选）。</span>
+              <span>我已阅读并同意 <button type="button" onclick="closeModal('checkout-modal');navigate('terms')" class="link-txt">《数字内容与源码服务协议》</button>，知悉虚拟专栏与商业 Skill 源码一经解锁不支持 7 天无理由退款。</span>
             </label>
 
             <div class="flex flex-col gap-2">
               ${env === 'pc' ? `
-                <button onclick="executeDemoPay('微信 Native 扫码支付')" class="btn-primary w-full" style="padding:10px;">微信 Native 扫码支付 ¥399</button>
-                <button onclick="executeDemoPay('支付宝扫码支付')" class="btn-outline w-full" style="padding:10px;">支付宝扫码支付 ¥399</button>
+                <button onclick="executeDemoPay('微信 Native 扫码支付')" class="btn-primary w-full">微信 Native 扫码支付 ¥399</button>
+                <button onclick="executeDemoPay('支付宝扫码支付')" class="btn-outline w-full">支付宝扫码支付 ¥399</button>
               ` : `
-                <button onclick="executeDemoPay('微信 JSAPI 支付')" class="btn-primary w-full" style="padding:10px;">直接拉起微信 JSAPI 支付 ¥399</button>
-                <div class="text-xs muted" style="text-align:center;">已检测到微信内置浏览器，已按 PRD §5.3 自动隐藏支付宝入口</div>
+                <button onclick="executeDemoPay('微信 JSAPI 支付')" class="btn-primary w-full">直接拉起微信 JSAPI 支付 ¥399</button>
+                <div class="text-xs whisper" style="text-align:center;">已检测到微信内置浏览器，按 PRD §5.3 自动隐藏支付宝入口</div>
               `}
             </div>
           `}
@@ -1962,18 +2301,17 @@ ${locked
       state.memberStatus = 'active';
       if (!state.loggedPhone) state.loggedPhone = '138****8826';
       closeModal('checkout-modal');
-      showToast(`${channelName} 成功！Pro 会员已生效（out_trade_no 幂等写入，Web + 小程序同步解锁）`);
+      showToast(`${channelName} 成功！Pro 会员已生效（Web + 小程序同步解锁）`);
       render();
     }
 
-    // PRD §5.4 UGC Pre-Moderation Modal
     function openPulseModal() {
       document.getElementById('pulse-modal-content').innerHTML = `
-        <div class="flex flex-col gap-4" style="padding:24px;">
+        <div class="flex flex-col gap-4" style="padding:26px;">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <h2 class="h2">发布「破壳动态」（Build in Public）</h2>
-              <div class="text-xs muted" style="margin-top:3px;">PRD §5.4 合规底线：所有 UGC 提交后强制先经过内容安全机审 + 后台审核才对外展示</div>
+              <h2 class="h2">发布「破壳动态」</h2>
+              <div class="text-xs whisper" style="margin-top:4px;">先审后发机制：经内容安全机审 + 后台审核后公开展示</div>
             </div>
             <button onclick="closeModal('pulse-modal')" class="btn-ghost-sm">✕</button>
           </div>
@@ -1982,7 +2320,7 @@ ${locked
             <textarea id="pulse-body" rows="4" placeholder="分享你的阶段进展、用到的 AI 工具或希望连接的同行需求…" class="input-field"></textarea>
             <div class="flex justify-end gap-2">
               <button onclick="closeModal('pulse-modal')" class="btn-outline">取消</button>
-              <button onclick="submitPulseDemo()" class="btn-primary">提交审核发布</button>
+              <button onclick="submitPulseDemo()" class="btn-primary-sm">提交审核发布</button>
             </div>
           </div>
         </div>
@@ -1994,30 +2332,29 @@ ${locked
       const title = (document.getElementById('pulse-title')?.value || '').trim();
       if (!title) { showToast('请先填写动态标题'); return; }
       closeModal('pulse-modal');
-      showToast('已提交至内容安全机审 + /admin 待审队列（先审后发，审核通过后自动展示）');
+      showToast('已提交至内容安全机审 + /admin 待审队列（先审后发，过审后展示）');
     }
 
-    // PRD §5.3 Dynamic 1200x630 OpenGraph Share Card Preview
     function openOgModal(articleId) {
       const item = FEED_ITEMS.find(x => x.id === articleId) || FEED_ITEMS[0];
       document.getElementById('og-modal-content').innerHTML = `
-        <div class="flex flex-col gap-4" style="padding:22px;">
+        <div class="flex flex-col gap-4" style="padding:24px;">
           <div class="flex items-center justify-between">
-            <span class="text-xs mono" style="font-weight:600;">/api/og 动态社交分享图预览（1200 × 630 · PRD §5.3）</span>
+            <span class="text-xs mono" style="font-weight:600;">/api/og 动态社交分享图（1200 × 630）</span>
             <button onclick="closeModal('og-modal')" class="btn-ghost-sm">✕</button>
           </div>
-          <div style="aspect-ratio:1200/630;border-radius:12px;border:1px solid var(--border,#dcdcd6);background:#f8f8f6;color:#141413;padding:28px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="aspect-ratio:1200/630;border-radius:12px;border:1px solid #e5e3dc;background:#fafaf7;color:#141413;padding:30px;display:flex;flex-direction:column;justify-content:space-between;">
             <div class="flex items-center justify-between">
               <span style="font-weight:700;font-size:15px;">Pocomind · 破壳计划</span>
-              <span style="font-size:12px;padding:4px 12px;border-radius:999px;background:#eaeae4;">${item.channelName}</span>
+              <span style="font-size:12px;padding:4px 12px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:600;">${item.channelName}</span>
             </div>
-            <div style="font-size:22px;font-weight:700;line-height:1.35;">${item.title}</div>
-            <div class="flex items-center justify-between" style="font-size:12px;color:#64645f;border-top:1px solid #e5e5df;padding-top:12px;">
-              <span>pocomind.com${item.url}</span>
+            <div style="font-size:23px;font-weight:720;line-height:1.35;letter-spacing:-0.02em;">${item.title}</div>
+            <div class="flex items-center justify-between" style="font-size:12px;color:#64645f;border-top:1px solid #e5e3dc;padding-top:12px;">
+              <span class="mono">pocomind.com${item.url}</span>
               <span>深圳 · OPC & AI</span>
             </div>
           </div>
-          <div class="text-xs muted">微信群、朋友圈、小红书与 X 转发本文链接时自动展示此动态封面，并由边缘缓存 30 天。</div>
+          <div class="text-xs whisper">微信群、朋友圈、小红书与 X 转发本文链接时自动展示此动态封面。</div>
         </div>
       `;
       document.getElementById('og-modal').classList.remove('hidden');
